@@ -46,6 +46,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'Play common chord progressions in every key.';
 
   @override
+  String get moduleSlashChords => 'Slash Chords';
+
+  @override
+  String get moduleSlashChordsDescription =>
+      'Play chords over a different bass note, like G/C.';
+
+  @override
+  String get moduleScales => 'Scales';
+
+  @override
+  String get moduleScalesDescription =>
+      'Play major, minor, pentatonic, blues and modal scales note by note.';
+
+  @override
   String get navHome => 'Home';
 
   @override
@@ -61,16 +75,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navLanguage => 'Language';
 
   @override
-  String get themeSystem => 'System';
+  String get themeSystem => 'System Theme';
 
   @override
-  String get themeLight => 'Light';
+  String get themeLight => 'Light Theme';
 
   @override
-  String get themeDark => 'Dark';
+  String get themeDark => 'Dark Theme';
 
   @override
   String get languageSystem => 'System language';
+
+  @override
+  String get chooseTheme => 'Choose Theme';
 
   @override
   String get lessonSettings => 'Lesson Settings';
@@ -119,6 +136,81 @@ class AppLocalizationsEn extends AppLocalizations {
   String get progressionsSection => 'Progressions';
 
   @override
+  String get scalesSection => 'Scales';
+
+  @override
+  String get scaleMajor => 'Major';
+
+  @override
+  String get scaleNaturalMinor => 'Natural minor';
+
+  @override
+  String get scaleHarmonicMinor => 'Harmonic minor';
+
+  @override
+  String get scaleMelodicMinor => 'Melodic minor';
+
+  @override
+  String get scaleMajorPentatonic => 'Major pentatonic';
+
+  @override
+  String get scaleMinorPentatonic => 'Minor pentatonic';
+
+  @override
+  String get scaleBlues => 'Blues';
+
+  @override
+  String get scaleChromatic => 'Chromatic';
+
+  @override
+  String get scaleDorian => 'Dorian';
+
+  @override
+  String get scalePhrygian => 'Phrygian';
+
+  @override
+  String get scaleLydian => 'Lydian';
+
+  @override
+  String get scaleMixolydian => 'Mixolydian';
+
+  @override
+  String get scaleLocrian => 'Locrian';
+
+  @override
+  String get directionSection => 'Direction';
+
+  @override
+  String get directionUp => 'Ascending';
+
+  @override
+  String get directionDown => 'Descending';
+
+  @override
+  String get directionUpDown => 'Up and down';
+
+  @override
+  String get bassSection => 'Bass note';
+
+  @override
+  String get bassThird => 'Third (C/E)';
+
+  @override
+  String get bassFifth => 'Fifth (C/G)';
+
+  @override
+  String get bassSecond => '2nd (C/D)';
+
+  @override
+  String get bassFourth => '4th (C/F)';
+
+  @override
+  String get bassSixth => '6th (C/A)';
+
+  @override
+  String get bassFlatSeventh => '♭7 (C/B♭)';
+
+  @override
   String get sevenths => 'Seventh chords';
 
   @override
@@ -141,6 +233,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get strictMode => 'Strict Mode (Match inversion exactly)';
+
+  @override
+  String get strictModeScales => 'Strict Mode (Stay in the same octave)';
 
   @override
   String get moveOnWrong => 'Move On Wrong';
@@ -180,6 +275,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get playTheChord => 'Play the chord';
+
+  @override
+  String get playTheScale => 'Play the scale';
 
   @override
   String get inputListening => 'Listening to your piano…';
@@ -404,6 +502,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get refresh => 'Refresh';
+
+  @override
+  String get scan => 'Scan';
+
+  @override
+  String get bluetoothScanHelp =>
+      'Put your MIDI device in Bluetooth pairing mode, then tap Scan.';
+
+  @override
+  String get usbRefreshHelp => 'Plug in your MIDI device, then tap Refresh.';
+
+  @override
+  String get noMidiDevicesFound => 'No MIDI Devices Found';
+
+  @override
+  String get connectMidiDevice => 'Connect your MIDI device';
 
   @override
   String get connect => 'Connect';

@@ -10,19 +10,31 @@ import '../audio/chord_detector.dart';
 import '../music/chords.dart';
 import '../music/notes.dart';
 import '../music/progressions.dart';
+import '../music/scales.dart';
+import '../music/slash_chords.dart';
 import 'settings.dart';
 
-/// One chord of the lesson.
+/// One chord (or scale) of the lesson.
 class LessonItem {
-  const LessonItem(this.chord, {this.numeral, this.key});
+  const LessonItem(this.chord, {this.numeral, this.key}) : scale = null;
+
+  /// A scale to play; [chord] is then its tonic triad.
+  LessonItem.scale(Scale this.scale)
+    : chord = scale.tonicChord,
+      numeral = null,
+      key = scale.key;
 
   final Chord chord;
 
   /// Progressions: roman numeral of the chord in its key ("vi").
   final String? numeral;
 
-  /// Progressions: pitch class of the key.
+  /// Progressions: pitch class of the key. Scales: of the major key whose signature
+  /// names its notes.
   final int? key;
+
+  /// Scales: the scale to play, note by note.
+  final Scale? scale;
 }
 
 enum AttemptResult { correct, wrong }
@@ -40,13 +52,21 @@ class LessonFeedback {
 
 /// A hint dot on a key.
 class HintMark {
-  const HintMark(this.midi, this.label, {required this.primary});
+  const HintMark(
+    this.midi,
+    this.label, {
+    required this.primary,
+    this.root = false,
+  });
 
   final int midi;
   final String label;
 
   /// In the base octave (drawn strongly); others are faded.
   final bool primary;
+
+  /// The chord's root (its letter is drawn dark).
+  final bool root;
 }
 
 class LessonController extends ChangeNotifier {
@@ -84,10 +104,20 @@ class LessonController extends ChangeNotifier {
   AttemptResult? selectionResult;
   bool _selectionLocked = false;
 
+  /// Scales: how many notes of the current scale have been played.
+  int scaleStep = 0;
+
+  /// Scales: a note played out of order, shown in red for a moment.
+  int? wrongNote;
+
+  /// Scales: MIDI note of the lower tonic, from the first note played on a keyboard.
+  int? _scaleTonic;
+
   Set<int> _held = const {};
   bool _awaitRelease = false;
   Timer? _wrongTimer;
   Timer? _selectionTimer;
+  Timer? _wrongNoteTimer;
 
   LessonSettings get settings => _settings;
   LessonItem get current => _queue.first;
@@ -96,9 +126,12 @@ class LessonController extends ChangeNotifier {
   List<LessonItem> get upcoming =>
       _queue.sublist(1, math.min(_queue.length, 7));
 
+  bool get _isScales => module == LessonModule.scales;
+
   ChordCheck get check => ChordCheck(
     strict: _settings.strict,
-    checkBass: module == LessonModule.inversions,
+    checkBass:
+        module == LessonModule.inversions || module == LessonModule.slashChords,
   );
 
   set settings(LessonSettings s) {
@@ -106,6 +139,8 @@ class LessonController extends ChangeNotifier {
     _queue.clear();
     wrongOnCurrent = false;
     selected.clear();
+    selectionResult = null;
+    _resetScale();
     _fill();
     notifyListeners();
   }
@@ -147,6 +182,34 @@ class LessonController extends ChangeNotifier {
           if (chord != last || attempt == 7) return [LessonItem(chord)];
         }
         return [LessonItem(Chord(_pick(roots), qualities.first))];
+      case LessonModule.slashChords:
+        final qualities = _qualities.isEmpty
+            ? [ChordQuality.major]
+            : _qualities;
+        final basses = _settings.slashBasses.isEmpty
+            ? [SlashBass.fourth]
+            : _settings.slashBasses.toList();
+        Chord? chord;
+        for (var attempt = 0; attempt < 8; attempt++) {
+          chord = _pick(basses).chord(_pick(roots), _pick(qualities));
+          final last = _queue.isEmpty ? null : _queue.last.chord;
+          if (chord != last) break;
+        }
+        return [LessonItem(chord!)];
+      case LessonModule.scales:
+        final types = _settings.scales.isEmpty
+            ? [ScaleType.major]
+            : _settings.scales.toList();
+        final directions = _settings.scaleDirections.isEmpty
+            ? [ScaleDirection.up]
+            : _settings.scaleDirections.toList();
+        Scale? scale;
+        for (var attempt = 0; attempt < 8; attempt++) {
+          scale = Scale(_pick(roots), _pick(types), _pick(directions));
+          final last = _queue.isEmpty ? null : _queue.last.scale;
+          if (scale != last) break;
+        }
+        return [LessonItem.scale(scale!)];
       case LessonModule.progressions:
         final progressions = _settings.progressions.isEmpty
             ? Progression.values
@@ -168,6 +231,15 @@ class LessonController extends ChangeNotifier {
 
   /// Keys held on a MIDI keyboard changed.
   void midiNotesChanged(Set<int> held) {
+    if (_isScales) {
+      // Each key pressed is the next note; holding keys (legato) is fine.
+      final pressed = held.difference(_held).toList()..sort();
+      _held = {...held};
+      for (final n in pressed) {
+        _scaleNote(n, octaveKnown: true);
+      }
+      return;
+    }
     _held = {...held};
     if (_held.isEmpty) {
       _awaitRelease = false;
@@ -182,12 +254,12 @@ class LessonController extends ChangeNotifier {
       _judge(AttemptResult.correct);
       return;
     }
-    if (_held.length >= target.size) {
+    if (_held.length >= target.noteCount) {
       // Give the other fingers a moment before calling it wrong.
       _wrongTimer?.cancel();
       _wrongTimer = Timer(const Duration(milliseconds: 350), () {
         if (!_awaitRelease &&
-            _held.length >= target.size &&
+            _held.length >= target.noteCount &&
             !check.matches(target, _held)) {
           _awaitRelease = true;
           _judge(AttemptResult.wrong);
@@ -197,16 +269,24 @@ class LessonController extends ChangeNotifier {
   }
 
   /// A key of the on-screen keyboard was tapped: notes stay selected until the chord
-  /// is complete.
+  /// is complete. A note outside the chord is wrong at once.
+  /// Scales: each tap is the next note.
   void tapKey(int midi) {
+    if (_isScales) {
+      _scaleNote(midi, octaveKnown: true);
+      return;
+    }
     if (_selectionLocked) return;
-    if (!selected.remove(midi)) selected.add(midi);
+    final added = selected.add(midi);
+    if (!added) selected.remove(midi);
     final target = current.chord;
     if (check.matches(target, selected)) {
       _lockSelection(AttemptResult.correct, const Duration(milliseconds: 450));
       _judge(AttemptResult.correct);
-    } else if (selected.length >= target.size) {
-      _lockSelection(AttemptResult.wrong, const Duration(milliseconds: 750));
+    } else if ((added && !target.pitchClasses.contains(midi % 12)) ||
+        selected.length >= target.noteCount) {
+      // Start over: the staff shows the mistake (current chord in red).
+      selected.clear();
       _judge(AttemptResult.wrong);
     } else {
       notifyListeners();
@@ -228,6 +308,67 @@ class LessonController extends ChangeNotifier {
   /// A chord attempt heard through the microphone.
   void micDetection(ChordDetection d) =>
       _judge(d.matchesTarget ? AttemptResult.correct : AttemptResult.wrong);
+
+  /// Scales: a single note heard through the microphone. Its octave is not trusted
+  /// (only the note name is checked, even in strict mode).
+  void micNote(int midi) {
+    if (_isScales) _scaleNote(midi, octaveKnown: false);
+  }
+
+  /// Scales: the next note of the scale was played. A wrong note counts as a mistake
+  /// and the same note is asked again; the scale counts as correct once complete.
+  /// Strict mode: each note must also be in the octave the scale started in.
+  void _scaleNote(int midi, {required bool octaveKnown}) {
+    final scale = current.scale;
+    if (scale == null) return;
+    if (selectionResult != null) {
+      // The previous scale is still shown in green: start the next one.
+      _selectionTimer?.cancel();
+      selectionResult = null;
+      selected.clear();
+    }
+    final offset = scale.offsets[scaleStep];
+    var ok = midi % 12 == scale.pitchClassAt(scaleStep);
+    if (ok && octaveKnown) {
+      if (scaleStep == 0) {
+        _scaleTonic = midi - offset;
+      } else if (_settings.strict && _scaleTonic != null) {
+        ok = midi == _scaleTonic! + offset;
+      }
+    }
+    if (!ok) {
+      wrongNote = midi;
+      _wrongNoteTimer?.cancel();
+      _wrongNoteTimer = Timer(const Duration(milliseconds: 450), () {
+        wrongNote = null;
+        notifyListeners();
+      });
+      _judge(AttemptResult.wrong);
+      return;
+    }
+    wrongNote = null;
+    selected.add(midi);
+    scaleStep++;
+    if (scaleStep < scale.length) {
+      notifyListeners();
+      return;
+    }
+    // Complete: the notes stay green until the next note or for a moment.
+    selectionResult = AttemptResult.correct;
+    _selectionTimer?.cancel();
+    _selectionTimer = Timer(const Duration(milliseconds: 900), () {
+      selectionResult = null;
+      selected.clear();
+      notifyListeners();
+    });
+    _judge(AttemptResult.correct);
+  }
+
+  void _resetScale() {
+    scaleStep = 0;
+    _scaleTonic = null;
+    if (_isScales && selectionResult == null) selected.clear();
+  }
 
   void _judge(AttemptResult result) {
     final item = current;
@@ -255,6 +396,7 @@ class LessonController extends ChangeNotifier {
     _queue.removeAt(0);
     _fill();
     wrongOnCurrent = false;
+    _resetScale();
     advanceCount++;
   }
 
@@ -262,16 +404,44 @@ class LessonController extends ChangeNotifier {
 
   /// Close voicing of the current chord from the base octave (the C at [middleC]),
   /// moved by octaves to fit in [low]..[high].
-  static List<int>? baseVoicing(Chord chord, int low, int high, int middleC) {
-    var v = chord.voicingFrom(middleC);
-    while (v.last > high && v.first - 12 >= low) {
+  static List<int>? baseVoicing(Chord chord, int low, int high, int middleC) =>
+      _fit(chord.voicingFrom(middleC), low, high);
+
+  /// [notes] moved by octaves to fit in [low]..[high], or null if they cannot.
+  static List<int>? _fit(List<int> notes, int low, int high) {
+    var v = notes;
+    int lowest() => v.reduce(math.min);
+    int highest() => v.reduce(math.max);
+    while (highest() > high && lowest() - 12 >= low) {
       v = [for (final n in v) n - 12];
     }
-    while (v.first < low && v.last + 12 <= high) {
+    while (lowest() < low && highest() + 12 <= high) {
       v = [for (final n in v) n + 12];
     }
-    if (v.first < low || v.last > high) return null;
+    if (lowest() < low || highest() > high) return null;
     return v;
+  }
+
+  /// Scales: the notes of [scale] in playing order, from the tonic at or above the
+  /// base octave's C ([middleC]), moved by octaves to fit in [low]..[high].
+  static List<int>? baseScale(Scale scale, int low, int high, int middleC) =>
+      _fit(scale.notesFrom(middleC + scale.root), low, high);
+
+  /// Scales: the current scale's notes in playing order, in the octave the player
+  /// started it in (else as [baseScale]).
+  List<int>? scaleNotes({
+    required int low,
+    required int high,
+    required int middleC,
+  }) {
+    final scale = current.scale;
+    if (scale == null) return null;
+    final tonic = _scaleTonic;
+    if (tonic != null) {
+      final notes = scale.notesFrom(tonic);
+      if (notes.every((n) => n >= low && n <= high)) return notes;
+    }
+    return baseScale(scale, low, high, middleC);
   }
 
   /// How the current chord's notes are named: progressions follow their key.
@@ -291,6 +461,7 @@ class LessonController extends ChangeNotifier {
     required int middleC,
   }) {
     if (!hintsVisible) return const [];
+    if (_isScales) return _scaleHints(low: low, high: high, middleC: middleC);
     final chord = current.chord;
     final base = baseVoicing(chord, low, high, middleC);
     if (base == null) return const [];
@@ -310,7 +481,34 @@ class LessonController extends ChangeNotifier {
               n,
               pitchClassName(n % 12, accidentalsFor(current)),
               primary: identical(v, base),
+              root: n % 12 == chord.root,
             ),
+    ];
+  }
+
+  /// Scales: the notes still to play, the next one drawn strongly. Root only: the
+  /// tonics still to play.
+  List<HintMark> _scaleHints({
+    required int low,
+    required int high,
+    required int middleC,
+  }) {
+    final scale = current.scale!;
+    final notes = scaleNotes(low: low, high: high, middleC: middleC);
+    if (notes == null) return const [];
+    final accidentals = accidentalsFor(current);
+    final seen = <int>{};
+    return [
+      for (var i = scaleStep; i < notes.length; i++)
+        if ((_settings.hints != HintMode.rootOnly ||
+                notes[i] % 12 == scale.root) &&
+            seen.add(notes[i]))
+          HintMark(
+            notes[i],
+            pitchClassName(notes[i] % 12, accidentals),
+            primary: i == scaleStep,
+            root: notes[i] % 12 == scale.root,
+          ),
     ];
   }
 
@@ -318,6 +516,7 @@ class LessonController extends ChangeNotifier {
   void dispose() {
     _wrongTimer?.cancel();
     _selectionTimer?.cancel();
+    _wrongNoteTimer?.cancel();
     super.dispose();
   }
 }

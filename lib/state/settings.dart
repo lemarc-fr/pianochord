@@ -9,12 +9,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../music/chords.dart';
 import '../music/notes.dart';
 import '../music/progressions.dart';
+import '../music/scales.dart';
+import '../music/slash_chords.dart';
 
-enum LessonModule { chords, inversions, progressions }
+enum LessonModule { chords, inversions, slashChords, progressions, scales }
 
 extension LessonModuleInfo on LessonModule {
-  /// The microphone hears pitch classes only: it cannot check inversions.
-  bool get supportsMicrophone => this != LessonModule.inversions;
+  /// The microphone hears pitch classes only: it cannot check inversions or the
+  /// bass of a slash chord.
+  bool get supportsMicrophone =>
+      this != LessonModule.inversions && this != LessonModule.slashChords;
 }
 
 enum HintMode { none, all, rootOnly, onWrong }
@@ -28,6 +32,9 @@ class LessonSettings {
     Set<int>? inversions,
     Set<Progression>? progressions,
     this.sevenths = false,
+    Set<ScaleType>? scales,
+    Set<ScaleDirection>? scaleDirections,
+    Set<SlashBass>? slashBasses,
     this.hints = HintMode.all,
     this.strict = false,
     this.moveOnWrong = false,
@@ -35,7 +42,12 @@ class LessonSettings {
   }) : roots = roots ?? {0, 2, 4, 5, 7, 9, 11},
        qualities = qualities ?? {QualityGroup.major},
        inversions = inversions ?? {0, 1, 2},
-       progressions = progressions ?? Progression.values.toSet();
+       progressions = progressions ?? Progression.values.toSet(),
+       scales = scales ?? {ScaleType.major},
+       scaleDirections = scaleDirections ?? {ScaleDirection.up},
+       slashBasses =
+           slashBasses ??
+           {SlashBass.second, SlashBass.fourth, SlashBass.flatSeventh};
 
   /// Pitch classes used as roots (keys for progressions).
   final Set<int> roots;
@@ -49,6 +61,13 @@ class LessonSettings {
   final Set<Progression> progressions;
   final bool sevenths;
 
+  /// Scales module.
+  final Set<ScaleType> scales;
+  final Set<ScaleDirection> scaleDirections;
+
+  /// Slash Chords module.
+  final Set<SlashBass> slashBasses;
+
   final HintMode hints;
   final bool strict;
   final bool moveOnWrong;
@@ -61,6 +80,9 @@ class LessonSettings {
     Set<int>? inversions,
     Set<Progression>? progressions,
     bool? sevenths,
+    Set<ScaleType>? scales,
+    Set<ScaleDirection>? scaleDirections,
+    Set<SlashBass>? slashBasses,
     HintMode? hints,
     bool? strict,
     bool? moveOnWrong,
@@ -72,6 +94,9 @@ class LessonSettings {
     inversions: inversions ?? this.inversions,
     progressions: progressions ?? this.progressions,
     sevenths: sevenths ?? this.sevenths,
+    scales: scales ?? this.scales,
+    scaleDirections: scaleDirections ?? this.scaleDirections,
+    slashBasses: slashBasses ?? this.slashBasses,
     hints: hints ?? this.hints,
     strict: strict ?? this.strict,
     moveOnWrong: moveOnWrong ?? this.moveOnWrong,
@@ -85,6 +110,9 @@ class LessonSettings {
     'inversions': inversions.toList()..sort(),
     'progressions': [for (final p in progressions) p.name],
     'sevenths': sevenths,
+    'scales': [for (final s in scales) s.name],
+    'scaleDirections': [for (final d in scaleDirections) d.name],
+    'slashBasses': [for (final b in slashBasses) b.name],
     'hints': hints.name,
     'strict': strict,
     'moveOnWrong': moveOnWrong,
@@ -121,6 +149,13 @@ class LessonSettings {
         d.progressions,
       ),
       sevenths: j['sevenths'] as bool? ?? d.sevenths,
+      scales: names(ScaleType.values, j['scales'], d.scales),
+      scaleDirections: names(
+        ScaleDirection.values,
+        j['scaleDirections'],
+        d.scaleDirections,
+      ),
+      slashBasses: names(SlashBass.values, j['slashBasses'], d.slashBasses),
       hints: byName(HintMode.values, j['hints'], d.hints),
       strict: j['strict'] as bool? ?? d.strict,
       moveOnWrong: j['moveOnWrong'] as bool? ?? d.moveOnWrong,
@@ -135,6 +170,12 @@ class LessonSettings {
       qualities: {QualityGroup.major, QualityGroup.minor},
     ),
     LessonModule.progressions => LessonSettings(roots: {0, 5, 7}),
+    LessonModule.slashChords => LessonSettings(
+      qualities: {QualityGroup.major, QualityGroup.minor},
+    ),
+    LessonModule.scales => LessonSettings(
+      scales: {ScaleType.major, ScaleType.naturalMinor},
+    ),
   };
 }
 

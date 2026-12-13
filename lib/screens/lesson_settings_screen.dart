@@ -7,6 +7,8 @@ import '../l10n/l10n.dart';
 import '../music/chords.dart';
 import '../music/notes.dart';
 import '../music/progressions.dart';
+import '../music/scales.dart';
+import '../music/slash_chords.dart';
 import '../state/settings.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
@@ -39,9 +41,11 @@ class LessonSettingsScreen extends StatelessWidget {
       body: SafeArea(
         child: PageWidth(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+            padding: const EdgeInsets.fromLTRB(8, 0, 8, 32),
             children: [
               SectionHeader(
+                top: 28,
+                bottom: 4,
                 icon: Icons.piano,
                 title: module == LessonModule.progressions
                     ? l10n.keys
@@ -57,8 +61,8 @@ class LessonSettingsScreen extends StatelessWidget {
                 title: l10n.accidentalNotation,
               ),
               Wrap(
-                spacing: 10,
-                runSpacing: 10,
+                spacing: 4,
+                runSpacing: 4,
                 children: [
                   PillChip(
                     label: l10n.sharps,
@@ -74,14 +78,15 @@ class LessonSettingsScreen extends StatelessWidget {
                   ),
                 ],
               ),
-              if (module != LessonModule.progressions) ...[
+              if (module != LessonModule.progressions &&
+                  module != LessonModule.scales) ...[
                 SectionHeader(
                   icon: Icons.music_note_rounded,
                   title: l10n.chordQualities,
                 ),
                 Wrap(
-                  spacing: 10,
-                  runSpacing: 10,
+                  spacing: 4,
+                  runSpacing: 4,
                   children: [
                     for (final g in QualityGroup.values)
                       PillChip(
@@ -100,8 +105,8 @@ class LessonSettingsScreen extends StatelessWidget {
                   title: l10n.inversionsSection,
                 ),
                 Wrap(
-                  spacing: 10,
-                  runSpacing: 10,
+                  spacing: 4,
+                  runSpacing: 4,
                   children: [
                     for (var i = 0; i < 4; i++)
                       PillChip(
@@ -116,7 +121,66 @@ class LessonSettingsScreen extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(
                   l10n.inversionThirdNote,
-                  style: TextStyle(color: c.muted, fontSize: 14),
+                  style: TextStyle(color: c.muted, fontSize: 13),
+                ),
+              ],
+              if (module == LessonModule.slashChords) ...[
+                SectionHeader(
+                  icon: Icons.vertical_align_bottom_rounded,
+                  title: l10n.bassSection,
+                ),
+                Wrap(
+                  spacing: 4,
+                  runSpacing: 4,
+                  children: [
+                    for (final b in SlashBass.values)
+                      PillChip(
+                        label: l10n.slashBass(b),
+                        selected: s.slashBasses.contains(b),
+                        onTap: () => update(
+                          s.copyWith(slashBasses: toggled(s.slashBasses, b)),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+              if (module == LessonModule.scales) ...[
+                SectionHeader(
+                  icon: Icons.stacked_line_chart_rounded,
+                  title: l10n.scalesSection,
+                ),
+                Wrap(
+                  spacing: 4,
+                  runSpacing: 4,
+                  children: [
+                    for (final t in ScaleType.values)
+                      PillChip(
+                        label: l10n.scaleType(t),
+                        selected: s.scales.contains(t),
+                        onTap: () =>
+                            update(s.copyWith(scales: toggled(s.scales, t))),
+                      ),
+                  ],
+                ),
+                SectionHeader(
+                  icon: Icons.swap_vert_rounded,
+                  title: l10n.directionSection,
+                ),
+                Wrap(
+                  spacing: 4,
+                  runSpacing: 4,
+                  children: [
+                    for (final d in ScaleDirection.values)
+                      PillChip(
+                        label: l10n.scaleDirection(d),
+                        selected: s.scaleDirections.contains(d),
+                        onTap: () => update(
+                          s.copyWith(
+                            scaleDirections: toggled(s.scaleDirections, d),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ],
               if (module == LessonModule.progressions) ...[
@@ -125,8 +189,8 @@ class LessonSettingsScreen extends StatelessWidget {
                   title: l10n.progressionsSection,
                 ),
                 Wrap(
-                  spacing: 10,
-                  runSpacing: 10,
+                  spacing: 4,
+                  runSpacing: 4,
                   children: [
                     for (final p in Progression.values)
                       PillChip(
@@ -138,9 +202,9 @@ class LessonSettingsScreen extends StatelessWidget {
                       ),
                   ],
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 4),
                 Wrap(
-                  spacing: 10,
+                  spacing: 4,
                   children: [
                     PillChip(
                       label: l10n.sevenths,
@@ -151,6 +215,8 @@ class LessonSettingsScreen extends StatelessWidget {
                 ),
               ],
               SectionHeader(
+                top: 20,
+                bottom: 14,
                 icon: Icons.settings_rounded,
                 title: l10n.lessonOptions,
               ),
@@ -160,12 +226,17 @@ class LessonSettingsScreen extends StatelessWidget {
                   children: [
                     Text(
                       l10n.showHints,
-                      style: TextStyle(color: c.muted, fontSize: 17),
+                      style: TextStyle(
+                        color: c.muted,
+                        fontSize: 14,
+                        height: 1.43,
+                        letterSpacing: 0.25,
+                      ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 8),
                     Wrap(
-                      spacing: 10,
-                      runSpacing: 10,
+                      spacing: 8,
+                      runSpacing: 8,
                       children: [
                         for (final (mode, label) in [
                           (HintMode.none, l10n.hintsNone),
@@ -184,7 +255,9 @@ class LessonSettingsScreen extends StatelessWidget {
                 ),
               ),
               SwitchOption(
-                label: l10n.strictMode,
+                label: module == LessonModule.scales
+                    ? l10n.strictModeScales
+                    : l10n.strictMode,
                 value: s.strict,
                 onChanged: (v) => update(s.copyWith(strict: v)),
               ),
@@ -225,10 +298,13 @@ class _RootSelector extends StatelessWidget {
     final l10n = context.l10n;
     return LayoutBuilder(
       builder: (context, constraints) {
-        const gap = 6.0;
-        final w = math.min(84.0, (constraints.maxWidth - 8 * gap) / 7.8);
-        final allW = w * 0.8;
-        double whiteLeft(int i) => allW + gap + i * (w + gap);
+        // Sizes of the reference layout, narrowed only on very small screens.
+        const gap = 4.0, allW = 28.0, allGap = 6.0, rowHeight = 34.0;
+        final w = math.min(
+          37.0,
+          (constraints.maxWidth - allW - allGap - 6 * gap) / 7,
+        );
+        double whiteLeft(int i) => allW + allGap + i * (w + gap);
         final blacks = blackPitchClasses.toList()..sort();
         final allBlack = roots.containsAll(blacks);
         final allWhite = roots.containsAll(whitePitchClasses);
@@ -265,7 +341,7 @@ class _RootSelector extends StatelessWidget {
         return Column(
           children: [
             SizedBox(
-              height: 40,
+              height: rowHeight,
               child: Stack(
                 children: [
                   Positioned(
@@ -290,9 +366,9 @@ class _RootSelector extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 2),
             SizedBox(
-              height: 40,
+              height: rowHeight,
               child: Stack(
                 children: [
                   Positioned(

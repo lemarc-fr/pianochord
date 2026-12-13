@@ -95,6 +95,27 @@ void main() {
     await tester.pump(const Duration(milliseconds: 120));
     await shoot(tester, '05-lesson-after-correct');
   });
+  testWidgets('new modules', skip: skip, (tester) async {
+    await open(tester, const HomeScreen());
+    await tester.drag(find.byType(ListView), const Offset(0, -1500));
+    await shoot(tester, '20-home-slash');
+    await tester.drag(find.byType(ListView), const Offset(0, -3000));
+    await shoot(tester, '21-home-scales');
+  });
+  testWidgets('slash chords', skip: skip, (tester) async {
+    await open(tester, const LessonScreen(module: LessonModule.slashChords));
+    await shoot(tester, '22-lesson-slash');
+    await tester.tap(find.byIcon(Icons.settings_outlined));
+    await shoot(tester, '23-settings-slash');
+  });
+  testWidgets('scales', skip: skip, (tester) async {
+    await open(tester, const LessonScreen(module: LessonModule.scales));
+    await shoot(tester, '24-lesson-scales');
+    await tester.tap(find.byIcon(Icons.settings_outlined));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView), const Offset(0, -300));
+    await shoot(tester, '25-settings-scales');
+  });
   testWidgets('inversions', skip: skip, (tester) async {
     await open(tester, const LessonScreen(module: LessonModule.inversions));
     await shoot(tester, '06-lesson-inversions');

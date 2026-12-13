@@ -164,6 +164,30 @@ abstract class AppLocalizations {
   /// **'Play common chord progressions in every key.'**
   String get moduleProgressionsDescription;
 
+  /// No description provided for @moduleSlashChords.
+  ///
+  /// In en, this message translates to:
+  /// **'Slash Chords'**
+  String get moduleSlashChords;
+
+  /// No description provided for @moduleSlashChordsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Play chords over a different bass note, like G/C.'**
+  String get moduleSlashChordsDescription;
+
+  /// No description provided for @moduleScales.
+  ///
+  /// In en, this message translates to:
+  /// **'Scales'**
+  String get moduleScales;
+
+  /// No description provided for @moduleScalesDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Play major, minor, pentatonic, blues and modal scales note by note.'**
+  String get moduleScalesDescription;
+
   /// No description provided for @navHome.
   ///
   /// In en, this message translates to:
@@ -197,19 +221,19 @@ abstract class AppLocalizations {
   /// No description provided for @themeSystem.
   ///
   /// In en, this message translates to:
-  /// **'System'**
+  /// **'System Theme'**
   String get themeSystem;
 
   /// No description provided for @themeLight.
   ///
   /// In en, this message translates to:
-  /// **'Light'**
+  /// **'Light Theme'**
   String get themeLight;
 
   /// No description provided for @themeDark.
   ///
   /// In en, this message translates to:
-  /// **'Dark'**
+  /// **'Dark Theme'**
   String get themeDark;
 
   /// No description provided for @languageSystem.
@@ -217,6 +241,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'System language'**
   String get languageSystem;
+
+  /// No description provided for @chooseTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Theme'**
+  String get chooseTheme;
 
   /// No description provided for @lessonSettings.
   ///
@@ -308,6 +338,156 @@ abstract class AppLocalizations {
   /// **'Progressions'**
   String get progressionsSection;
 
+  /// No description provided for @scalesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Scales'**
+  String get scalesSection;
+
+  /// No description provided for @scaleMajor.
+  ///
+  /// In en, this message translates to:
+  /// **'Major'**
+  String get scaleMajor;
+
+  /// No description provided for @scaleNaturalMinor.
+  ///
+  /// In en, this message translates to:
+  /// **'Natural minor'**
+  String get scaleNaturalMinor;
+
+  /// No description provided for @scaleHarmonicMinor.
+  ///
+  /// In en, this message translates to:
+  /// **'Harmonic minor'**
+  String get scaleHarmonicMinor;
+
+  /// No description provided for @scaleMelodicMinor.
+  ///
+  /// In en, this message translates to:
+  /// **'Melodic minor'**
+  String get scaleMelodicMinor;
+
+  /// No description provided for @scaleMajorPentatonic.
+  ///
+  /// In en, this message translates to:
+  /// **'Major pentatonic'**
+  String get scaleMajorPentatonic;
+
+  /// No description provided for @scaleMinorPentatonic.
+  ///
+  /// In en, this message translates to:
+  /// **'Minor pentatonic'**
+  String get scaleMinorPentatonic;
+
+  /// No description provided for @scaleBlues.
+  ///
+  /// In en, this message translates to:
+  /// **'Blues'**
+  String get scaleBlues;
+
+  /// No description provided for @scaleChromatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Chromatic'**
+  String get scaleChromatic;
+
+  /// No description provided for @scaleDorian.
+  ///
+  /// In en, this message translates to:
+  /// **'Dorian'**
+  String get scaleDorian;
+
+  /// No description provided for @scalePhrygian.
+  ///
+  /// In en, this message translates to:
+  /// **'Phrygian'**
+  String get scalePhrygian;
+
+  /// No description provided for @scaleLydian.
+  ///
+  /// In en, this message translates to:
+  /// **'Lydian'**
+  String get scaleLydian;
+
+  /// No description provided for @scaleMixolydian.
+  ///
+  /// In en, this message translates to:
+  /// **'Mixolydian'**
+  String get scaleMixolydian;
+
+  /// No description provided for @scaleLocrian.
+  ///
+  /// In en, this message translates to:
+  /// **'Locrian'**
+  String get scaleLocrian;
+
+  /// No description provided for @directionSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Direction'**
+  String get directionSection;
+
+  /// No description provided for @directionUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Ascending'**
+  String get directionUp;
+
+  /// No description provided for @directionDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Descending'**
+  String get directionDown;
+
+  /// No description provided for @directionUpDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Up and down'**
+  String get directionUpDown;
+
+  /// No description provided for @bassSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Bass note'**
+  String get bassSection;
+
+  /// No description provided for @bassThird.
+  ///
+  /// In en, this message translates to:
+  /// **'Third (C/E)'**
+  String get bassThird;
+
+  /// No description provided for @bassFifth.
+  ///
+  /// In en, this message translates to:
+  /// **'Fifth (C/G)'**
+  String get bassFifth;
+
+  /// No description provided for @bassSecond.
+  ///
+  /// In en, this message translates to:
+  /// **'2nd (C/D)'**
+  String get bassSecond;
+
+  /// No description provided for @bassFourth.
+  ///
+  /// In en, this message translates to:
+  /// **'4th (C/F)'**
+  String get bassFourth;
+
+  /// No description provided for @bassSixth.
+  ///
+  /// In en, this message translates to:
+  /// **'6th (C/A)'**
+  String get bassSixth;
+
+  /// No description provided for @bassFlatSeventh.
+  ///
+  /// In en, this message translates to:
+  /// **'♭7 (C/B♭)'**
+  String get bassFlatSeventh;
+
   /// No description provided for @sevenths.
   ///
   /// In en, this message translates to:
@@ -355,6 +535,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Strict Mode (Match inversion exactly)'**
   String get strictMode;
+
+  /// No description provided for @strictModeScales.
+  ///
+  /// In en, this message translates to:
+  /// **'Strict Mode (Stay in the same octave)'**
+  String get strictModeScales;
 
   /// No description provided for @moveOnWrong.
   ///
@@ -433,6 +619,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Play the chord'**
   String get playTheChord;
+
+  /// No description provided for @playTheScale.
+  ///
+  /// In en, this message translates to:
+  /// **'Play the scale'**
+  String get playTheScale;
 
   /// No description provided for @inputListening.
   ///
@@ -823,6 +1015,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Refresh'**
   String get refresh;
+
+  /// No description provided for @scan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan'**
+  String get scan;
+
+  /// No description provided for @bluetoothScanHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Put your MIDI device in Bluetooth pairing mode, then tap Scan.'**
+  String get bluetoothScanHelp;
+
+  /// No description provided for @usbRefreshHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Plug in your MIDI device, then tap Refresh.'**
+  String get usbRefreshHelp;
+
+  /// No description provided for @noMidiDevicesFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No MIDI Devices Found'**
+  String get noMidiDevicesFound;
+
+  /// No description provided for @connectMidiDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect your MIDI device'**
+  String get connectMidiDevice;
 
   /// No description provided for @connect.
   ///

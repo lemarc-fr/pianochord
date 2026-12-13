@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pianochord/music/chords.dart';
 import 'package:pianochord/music/notes.dart';
 import 'package:pianochord/music/progressions.dart';
+import 'package:pianochord/music/scales.dart';
+import 'package:pianochord/music/slash_chords.dart';
 
 void main() {
   test('note names', () {
@@ -122,5 +124,46 @@ void main() {
         d.chordIn(0, sevenths: true),
     ];
     expect(sevenths.map((c) => c.toString()), ['Dm7', 'G7', 'Cmaj7']);
+  });
+
+  test('slash chords: bass outside the chord, or an inversion', () {
+    final gOverC = SlashBass.fourth.chord(7, ChordQuality.major);
+    expect(gOverC.symbol(Accidentals.sharps), 'G/C');
+    expect(gOverC.bass, 0);
+    expect(gOverC.noteCount, 4);
+    expect(gOverC.voicingFrom(48), [48, 55, 59, 62]);
+    const check = ChordCheck(checkBass: true);
+    expect(check.matches(gOverC, [48, 55, 59, 62]), isTrue);
+    expect(check.matches(gOverC, [55, 59, 62]), isFalse); // No bass.
+    expect(check.matches(gOverC, [55, 59, 60, 62]), isFalse); // C not lowest.
+    // The chord's own third is an inversion: C/E.
+    final cOverE = SlashBass.third.chord(0, ChordQuality.major);
+    expect(cOverE, const Chord(0, ChordQuality.major, 1));
+    expect(
+      SlashBass.flatSeventh
+          .chord(0, ChordQuality.major)
+          .symbol(Accidentals.flats),
+      'C/B♭',
+    );
+  });
+
+  test('scales: notes in playing order, spelled by key signature', () {
+    const up = Scale(0, ScaleType.major);
+    expect(up.notesFrom(60), [60, 62, 64, 65, 67, 69, 71, 72]);
+    const down = Scale(9, ScaleType.naturalMinor, ScaleDirection.down);
+    expect(down.offsets.first, 12);
+    expect(down.offsets.last, 0);
+    expect(down.key, 0); // A minor is written like C major.
+    const both = Scale(0, ScaleType.majorPentatonic, ScaleDirection.upDown);
+    expect(both.offsets, [0, 2, 4, 7, 9, 12, 9, 7, 4, 2, 0]);
+    expect(
+      const Scale(5, ScaleType.major).spelling(Accidentals.sharps),
+      Accidentals.flats,
+    ); // F major has a B♭.
+    expect(const Scale(0, ScaleType.chromatic).length, 13);
+    expect(
+      const Scale(2, ScaleType.dorian).tonicChord.quality,
+      ChordQuality.minor,
+    );
   });
 }

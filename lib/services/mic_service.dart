@@ -11,6 +11,7 @@ import 'package:flutter/widgets.dart';
 
 import '../audio/chord_analyzer.dart';
 import '../audio/chord_detector.dart';
+import '../audio/note_detector.dart';
 import '../audio/recognition_pipeline.dart';
 import '../music/chords.dart';
 import '../platform/mic_source.dart';
@@ -49,6 +50,9 @@ class MicService extends ChangeNotifier with WidgetsBindingObserver {
 
   void _onSettings() => scheduleMicrotask(_update);
   final ChordDetector detector = ChordDetector();
+
+  /// Single notes played one after another (Scales lesson).
+  final NoteDetector noteDetector = NoteDetector();
   RecognitionPipeline? _pipeline;
   StreamSubscription<Float32List>? _sub;
 
@@ -76,9 +80,13 @@ class MicService extends ChangeNotifier with WidgetsBindingObserver {
   final List<RecognizedChord> recognized = [];
 
   final _detections = StreamController<ChordDetection>.broadcast();
+  final _notes = StreamController<int>.broadcast();
 
   /// Every chord attempt heard.
   Stream<ChordDetection> get detections => _detections.stream;
+
+  /// Every single note heard (MIDI number; its octave may be wrong).
+  Stream<int> get noteDetections => _notes.stream;
 
   bool get isListening => status == MicStatus.listening;
 
@@ -191,6 +199,7 @@ class MicService extends ChangeNotifier with WidgetsBindingObserver {
     _running = false;
     _pipeline = null;
     detector.reset();
+    noteDetector.reset();
     levelDb = -120;
     notes = const [];
     candidates = const [];
@@ -206,13 +215,17 @@ class MicService extends ChangeNotifier with WidgetsBindingObserver {
     detector
       ..minScore = settings.minScore
       ..gateDb = settings.gateDb;
+    noteDetector.gateDb = settings.gateDb;
     final suppressed = DateTime.now().isBefore(_suppressUntil);
     if (suppressed) detector.ignoreCurrentSound();
+    final heardNotes = <int>[];
     final found = pipeline.addSamples(
       chunk,
       onFrame: (a) {
         levelDb = a.levelDb;
         notes = a.notes;
+        final n = noteDetector.process(a);
+        if (n != null) heardNotes.add(n);
         _calibrationTap?.call(a.levelDb);
       },
     );
@@ -223,9 +236,11 @@ class MicService extends ChangeNotifier with WidgetsBindingObserver {
         if (recognized.length > 30) recognized.removeLast();
         _detections.add(d);
       }
+      heardNotes.forEach(_notes.add);
     }
     final now = DateTime.now();
     if (found.isNotEmpty ||
+        heardNotes.isNotEmpty ||
         now.difference(_lastNotify) > const Duration(milliseconds: 60)) {
       _lastNotify = now;
       notifyListeners();
@@ -303,6 +318,7 @@ class MicService extends ChangeNotifier with WidgetsBindingObserver {
     settings.removeListener(_onSettings);
     _stop();
     _detections.close();
+    _notes.close();
     super.dispose();
   }
 }

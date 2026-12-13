@@ -47,10 +47,23 @@ enum QualityGroup {
   final List<ChordQuality> qualities;
 }
 
-/// A chord to play: root, quality and inversion (0 = root position).
+/// A chord to play: root, quality and inversion (0 = root position), or a slash chord
+/// over a bass note that is not one of its tones (G/C).
 class Chord {
   const Chord(this.root, this.quality, [this.inversion = 0])
-    : assert(root >= 0 && root < 12);
+    : assert(root >= 0 && root < 12),
+      slashBass = null;
+
+  const Chord._slash(this.root, this.quality, int this.slashBass)
+    : inversion = 0;
+
+  /// [quality] on [root] with [bass] as its lowest note: an inversion when the bass
+  /// is a chord tone (C over E → C/E, first inversion), a slash chord otherwise.
+  factory Chord.withBass(int root, ChordQuality quality, int bass) {
+    final r = root % 12, b = bass % 12;
+    final index = [for (final i in quality.intervals) (r + i) % 12].indexOf(b);
+    return index >= 0 ? Chord(r, quality, index) : Chord._slash(r, quality, b);
+  }
 
   /// Pitch class of the root (0 = C … 11 = B).
   final int root;
@@ -59,20 +72,34 @@ class Chord {
   /// 0 = root position, 1 = first inversion (third in the bass), 2, 3 (seventh chords).
   final int inversion;
 
+  /// Slash chords: pitch class of the bass, which is not a chord tone.
+  final int? slashBass;
+
+  /// Number of chord tones of the quality.
   int get size => quality.size;
+
+  /// Number of different notes to play: the chord tones, and the bass of a slash
+  /// chord.
+  int get noteCount => slashBass == null ? size : size + 1;
 
   /// Pitch classes of the chord tones, in root-position order.
   List<int> get tones => [for (final i in quality.intervals) (root + i) % 12];
 
-  Set<int> get pitchClasses => tones.toSet();
+  Set<int> get pitchClasses => {...tones, ?slashBass};
 
-  /// Pitch class of the lowest note for this inversion.
-  int get bass => tones[inversion % size];
+  /// Pitch class of the lowest note for this inversion or slash chord.
+  int get bass => slashBass ?? tones[inversion % size];
 
   /// Semitone offsets above the bass for the close-position voicing of this inversion.
   /// C major, first inversion → [0, 3, 8] (E G C).
+  /// Slash chords: the bass, then the chord in root position above it.
+  /// G/C → [0, 7, 11, 14] (C G B D).
   List<int> get voicingOffsets {
     final iv = quality.intervals;
+    if (slashBass != null) {
+      final above = (root - slashBass!) % 12;
+      return [0, for (final i in iv) above + i];
+    }
     final k = inversion % size;
     final rotated = [
       for (var j = 0; j < size; j++)
@@ -87,9 +114,13 @@ class Chord {
     return [for (final o in voicingOffsets) bassMidi + o];
   }
 
-  /// Chord symbol: "C", "F#m7", "B♭maj7"; inversions as slash chords: "C/E".
+  /// Chord symbol: "C", "F#m7", "B♭maj7"; inversions as slash chords: "C/E". The bass
+  /// of a slash chord is always shown: "G/C".
   String symbol(Accidentals accidentals, {bool showInversion = true}) {
     final base = '${pitchClassName(root, accidentals)}${quality.suffix}';
+    if (slashBass != null) {
+      return '$base/${pitchClassName(slashBass!, accidentals)}';
+    }
     if (!showInversion || inversion == 0) return base;
     return '$base/${pitchClassName(bass, accidentals)}';
   }
@@ -108,10 +139,11 @@ class Chord {
       other is Chord &&
       other.root == root &&
       other.quality == quality &&
-      other.inversion == inversion;
+      other.inversion == inversion &&
+      other.slashBass == slashBass;
 
   @override
-  int get hashCode => Object.hash(root, quality, inversion);
+  int get hashCode => Object.hash(root, quality, inversion, slashBass);
 
   @override
   String toString() => symbol(Accidentals.sharps);
@@ -130,7 +162,8 @@ class ChordCheck {
   /// Strict: the exact close-position voicing of the target inversion, nothing doubled.
   final bool strict;
 
-  /// The lowest note must be the bass of the target inversion (Inversions lesson).
+  /// The lowest note must be the bass of the target (Inversions and Slash Chords
+  /// lessons).
   final bool checkBass;
 
   bool matches(Chord target, Iterable<int> played) {

@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 /// Nunito has no ♭ ♮ ♯: they come from this small bundled font.
 const fontFallback = ['MusicSymbols'];
 
+/// Chips and choice buttons use Roboto (bundled: not every phone has it).
+const chipFontFamily = 'Roboto';
+
 /// App colours, for dark and light themes.
 @immutable
 class AppColors extends ThemeExtension<AppColors> {
@@ -11,6 +14,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.surface,
     required this.card,
     required this.chipBorder,
+    required this.cardBorder,
     required this.accent,
     required this.onAccent,
     required this.blue,
@@ -30,6 +34,7 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color surface;
   final Color card;
   final Color chipBorder;
+  final Color cardBorder;
   final Color accent;
   final Color onAccent;
   final Color blue;
@@ -48,7 +53,8 @@ class AppColors extends ThemeExtension<AppColors> {
     background: Color(0xFF113B53),
     surface: Color(0xFF072B43),
     card: Color(0xFF084B65),
-    chipBorder: Color(0xFF001B29),
+    chipBorder: Color(0xFF001B23),
+    cardBorder: Color(0xFF073642),
     accent: Color(0xFFFFBC2D),
     onAccent: Color(0xFF1B1B1B),
     blue: Color(0xFF268BD2),
@@ -69,6 +75,7 @@ class AppColors extends ThemeExtension<AppColors> {
     surface: Color(0xFFFFFFFF),
     card: Color(0xFFD8E7F0),
     chipBorder: Color(0xFFC3D3DD),
+    cardBorder: Color(0xFFC3D3DD),
     accent: Color(0xFFFFBC2D),
     onAccent: Color(0xFF1B1B1B),
     blue: Color(0xFF1F7BC0),
@@ -125,7 +132,7 @@ ThemeData buildTheme(Brightness brightness) {
       scrolledUnderElevation: 0,
       titleTextStyle: TextStyle(
         fontFamily: 'Nunito',
-        fontSize: 26,
+        fontSize: 22,
         fontWeight: FontWeight.w400,
         color: c.text,
       ),
@@ -169,7 +176,12 @@ ThemeData buildTheme(Brightness brightness) {
       contentTextStyle: TextStyle(fontFamily: 'Nunito', color: c.text),
       behavior: SnackBarBehavior.floating,
     ),
-    bottomSheetTheme: BottomSheetThemeData(backgroundColor: c.surface),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: c.background,
+      modalBackgroundColor: c.background,
+      shape: const RoundedRectangleBorder(),
+      clipBehavior: Clip.antiAlias,
+    ),
     dialogTheme: DialogThemeData(backgroundColor: c.surface),
   );
 }

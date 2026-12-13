@@ -33,58 +33,47 @@ class PianoConfigScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        leading: const BackButton(),
+        leading: IconButton(
+          icon: const Icon(Icons.close),
+          tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+          onPressed: () => Navigator.of(context).maybePop(),
+        ),
         title: Text(l10n.pianoConfiguration),
       ),
       body: SafeArea(
         child: PageWidth(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(8, 40, 8, 32),
+            padding: const EdgeInsets.fromLTRB(8, 114, 8, 32),
             children: [
               PianoKeyboard(
                 low: settings.rangeLow,
                 high: settings.rangeHigh,
                 marks: marks,
-                height: 100,
+                height: 72,
+                flat: true,
               ),
-              const SizedBox(height: 70),
+              const SizedBox(height: 123),
               Center(
-                child: Material(
-                  color: c.surface,
-                  elevation: 1,
-                  shape: const StadiumBorder(),
-                  child: InkWell(
-                    customBorder: const StadiumBorder(),
-                    onTap: () => _autoSetup(context),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 34,
-                        vertical: 16,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.auto_fix_high_rounded, color: c.blue),
-                          const SizedBox(width: 12),
-                          Text(
-                            l10n.autoSetup,
-                            style: TextStyle(color: c.blue, fontSize: 18),
-                          ),
-                        ],
-                      ),
-                    ),
+                child: ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: c.surface,
+                    foregroundColor: c.blue,
+                    elevation: 1,
                   ),
+                  icon: const Icon(Icons.auto_fix_high_rounded),
+                  label: Text(l10n.autoSetup),
+                  onPressed: () => _autoSetup(context),
                 ),
               ),
-              const SizedBox(height: 70),
+              const SizedBox(height: 114),
               Center(
                 child: Text(
                   l10n.selectRange,
-                  style: const TextStyle(fontSize: 22),
+                  style: const TextStyle(fontSize: 22, height: 1.27),
                 ),
               ),
-              const SizedBox(height: 10),
               RangeSlider(
+                inactiveColor: c.blue.withValues(alpha: 0.35),
                 min: lowest.toDouble(),
                 max: highest.toDouble(),
                 divisions: highest - lowest,
@@ -100,23 +89,32 @@ class PianoConfigScreen extends StatelessWidget {
               Center(
                 child: Text(
                   rangeLabel(settings.rangeLow, settings.rangeHigh),
-                  style: const TextStyle(fontSize: 18, letterSpacing: 0.8),
+                  style: const TextStyle(
+                    fontSize: 16,
+                    height: 1.5,
+                    letterSpacing: 0.5,
+                  ),
                 ),
               ),
-              const SizedBox(height: 30),
+              const SizedBox(height: 16),
               Center(
                 child: Text(
                   l10n.selectMiddleC,
-                  style: const TextStyle(fontSize: 22),
+                  style: const TextStyle(fontSize: 22, height: 1.27),
                 ),
               ),
-              const SizedBox(height: 10),
-              Slider(
-                min: 24,
-                max: 96,
-                divisions: 6,
-                value: settings.middleC.toDouble().clamp(24, 96),
-                onChanged: (v) => settings.middleC = (v / 12).round() * 12,
+              SliderTheme(
+                data: SliderTheme.of(context).copyWith(
+                  activeTickMarkColor: Colors.transparent,
+                  inactiveTickMarkColor: Colors.transparent,
+                ),
+                child: Slider(
+                  min: 24,
+                  max: 96,
+                  divisions: 6,
+                  value: settings.middleC.toDouble().clamp(24, 96),
+                  onChanged: (v) => settings.middleC = (v / 12).round() * 12,
+                ),
               ),
               Center(
                 child: Text(
@@ -124,7 +122,11 @@ class PianoConfigScreen extends StatelessWidget {
                     noteName(settings.middleC),
                     settings.middleC,
                   ),
-                  style: const TextStyle(fontSize: 18, letterSpacing: 0.8),
+                  style: const TextStyle(
+                    fontSize: 16,
+                    height: 1.5,
+                    letterSpacing: 0.5,
+                  ),
                 ),
               ),
             ],
@@ -210,7 +212,7 @@ class _AutoSetupDialogState extends State<_AutoSetupDialog> {
           Text(
             _lowest == null ? l10n.autoSetupLowest : l10n.autoSetupHighest,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 18),
+            style: const TextStyle(fontSize: 16),
           ),
           if (_lowest != null) ...[
             const SizedBox(height: 8),

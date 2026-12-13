@@ -53,7 +53,7 @@ class _MicSettingsScreenState extends State<MicSettingsScreen> {
                     ? l10n.calibratePlay
                     : l10n.calibrateQuiet,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 18),
+                style: const TextStyle(fontSize: 16),
               ),
               const SizedBox(height: 12),
               const _LevelMeter(),
@@ -88,7 +88,13 @@ class _MicSettingsScreenState extends State<MicSettingsScreen> {
     final paused = mic.status == MicStatus.pausedForMidi;
     final enabled = settings.micEnabled && !paused;
     final acc = settings.lesson(LessonModule.chords).accidentals;
-    final label = TextStyle(color: c.muted, fontSize: 16, letterSpacing: 0.4);
+    final label = TextStyle(
+      color: c.muted,
+      fontSize: 14,
+      height: 1.43,
+      letterSpacing: 0.25,
+    );
+    const body = TextStyle(fontSize: 16, height: 1.5, letterSpacing: 0.5);
 
     return Scaffold(
       appBar: AppBar(
@@ -99,21 +105,19 @@ class _MicSettingsScreenState extends State<MicSettingsScreen> {
       body: SafeArea(
         child: PageWidth(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(22, 22, 22, 32),
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.enableMic,
-                      style: const TextStyle(fontSize: 18, letterSpacing: 0.4),
+              ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 56),
+                child: Row(
+                  children: [
+                    Expanded(child: Text(l10n.enableMic, style: body)),
+                    Switch(
+                      value: settings.micEnabled,
+                      onChanged: paused ? null : (v) => settings.micEnabled = v,
                     ),
-                  ),
-                  Switch(
-                    value: settings.micEnabled,
-                    onChanged: paused ? null : (v) => settings.micEnabled = v,
-                  ),
-                ],
+                  ],
+                ),
               ),
               if (paused ||
                   mic.status == MicStatus.denied ||
@@ -137,21 +141,13 @@ class _MicSettingsScreenState extends State<MicSettingsScreen> {
                         )
                       : null,
                 ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 16),
               Align(
                 alignment: Alignment.centerLeft,
                 child: OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
                     foregroundColor: c.blue,
-                    side: BorderSide(color: c.muted),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 30,
-                      vertical: 18,
-                    ),
-                    textStyle: const TextStyle(
-                      fontFamily: 'Nunito',
-                      fontSize: 17,
-                    ),
+                    side: BorderSide(color: c.toggleOff),
                   ),
                   icon: const Icon(Icons.auto_fix_high_rounded),
                   label: Text(l10n.autoCalibrate),
@@ -159,37 +155,32 @@ class _MicSettingsScreenState extends State<MicSettingsScreen> {
                 ),
               ),
               const SizedBox(height: 28),
-              Text(l10n.inputLevel, style: const TextStyle(fontSize: 18)),
-              const SizedBox(height: 16),
+              Text(l10n.inputLevel, style: body),
+              const SizedBox(height: 8),
               const _LevelMeter(),
-              const SizedBox(height: 18),
+              const SizedBox(height: 8),
               Divider(color: c.muted, height: 1),
               InkWell(
                 onTap: () => setState(() => _advanced = !_advanced),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 22),
+                  padding: const EdgeInsets.symmetric(vertical: 16),
                   child: Row(
                     children: [
-                      Expanded(
-                        child: Text(
-                          l10n.advanced,
-                          style: const TextStyle(fontSize: 18),
-                        ),
-                      ),
+                      Expanded(child: Text(l10n.advanced, style: body)),
                       Icon(
                         _advanced
                             ? Icons.keyboard_arrow_up_rounded
                             : Icons.keyboard_arrow_down_rounded,
                         color: c.blue,
-                        size: 30,
+                        size: 24,
                       ),
                     ],
                   ),
                 ),
               ),
               if (_advanced) ...[
-                Text(l10n.listening, style: const TextStyle(fontSize: 18)),
-                const SizedBox(height: 22),
+                Text(l10n.listening, style: body),
+                const SizedBox(height: 16),
                 Text(
                   l10n.sensitivity(settings.sensitivity.round()),
                   style: label,
@@ -201,7 +192,7 @@ class _MicSettingsScreenState extends State<MicSettingsScreen> {
                   value: settings.sensitivity,
                   onChanged: enabled ? (v) => settings.sensitivity = v : null,
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 24),
                 Text(
                   l10n.minChordScore(settings.minScore.round()),
                   style: label,
@@ -213,12 +204,9 @@ class _MicSettingsScreenState extends State<MicSettingsScreen> {
                   value: settings.minScore,
                   onChanged: enabled ? (v) => settings.minScore = v : null,
                 ),
-                const SizedBox(height: 30),
-                Text(
-                  l10n.candidateChords,
-                  style: const TextStyle(fontSize: 18),
-                ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 24),
+                Text(l10n.candidateChords, style: body),
+                const SizedBox(height: 8),
                 if (mic.candidates.isEmpty)
                   Text(l10n.waitingForSound, style: label)
                 else ...[
@@ -229,7 +217,7 @@ class _MicSettingsScreenState extends State<MicSettingsScreen> {
                     style: mic.candidates.first.score >= settings.minScore
                         ? TextStyle(
                             color: c.green,
-                            fontSize: 18,
+                            fontSize: 16,
                             fontWeight: FontWeight.w700,
                           )
                         : label,
@@ -243,12 +231,12 @@ class _MicSettingsScreenState extends State<MicSettingsScreen> {
                           Expanded(
                             child: Text(
                               cand.chord.symbol(acc),
-                              style: label.copyWith(fontSize: 18),
+                              style: label.copyWith(fontSize: 16),
                             ),
                           ),
                           Text(
                             '${cand.score.round()} / 100',
-                            style: label.copyWith(fontSize: 18),
+                            style: label.copyWith(fontSize: 16),
                           ),
                         ],
                       ),
@@ -257,24 +245,15 @@ class _MicSettingsScreenState extends State<MicSettingsScreen> {
                 const SizedBox(height: 30),
                 Row(
                   children: [
-                    Expanded(
-                      child: Text(
-                        l10n.recognizedChords,
-                        style: const TextStyle(fontSize: 18),
-                      ),
-                    ),
+                    Expanded(child: Text(l10n.recognizedChords, style: body)),
                     TextButton(
                       onPressed: mic.recognized.isEmpty
                           ? null
                           : mic.clearRecognized,
-                      child: Text(
-                        l10n.clear,
-                        style: const TextStyle(fontSize: 16),
-                      ),
+                      child: Text(l10n.clear),
                     ),
                   ],
                 ),
-                const SizedBox(height: 6),
                 if (mic.recognized.isEmpty)
                   Text(l10n.noRecognized, style: label)
                 else
@@ -287,7 +266,7 @@ class _MicSettingsScreenState extends State<MicSettingsScreen> {
                             child: Text(
                               r.chord.symbol(acc),
                               style: const TextStyle(
-                                fontSize: 18,
+                                fontSize: 16,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -301,8 +280,8 @@ class _MicSettingsScreenState extends State<MicSettingsScreen> {
                       ),
                     ),
               ],
-              const SizedBox(height: 26),
-              Text(l10n.micFooter, style: label.copyWith(height: 1.5)),
+              const SizedBox(height: 24),
+              Text(l10n.micFooter, style: label),
             ],
           ),
         ),
@@ -334,7 +313,7 @@ class _Notice extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(fontSize: 15, height: 1.4),
+              style: const TextStyle(fontSize: 14, height: 1.43),
             ),
           ),
           ?action,
@@ -364,7 +343,7 @@ class _LevelMeter extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SizedBox(
-          height: 22,
+          height: 12,
           child: LayoutBuilder(
             builder: (context, constraints) {
               final w = constraints.maxWidth;
@@ -394,10 +373,15 @@ class _LevelMeter extends StatelessWidget {
             },
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         Text(
           mic.isListening ? '${level.toStringAsFixed(1)} dBFS' : '— dBFS',
-          style: TextStyle(color: c.muted, fontSize: 16),
+          style: TextStyle(
+            color: c.muted,
+            fontSize: 14,
+            height: 1.43,
+            letterSpacing: 0.25,
+          ),
         ),
       ],
     );

@@ -46,6 +46,20 @@ class AppLocalizationsFr extends AppLocalizations {
       'Joue les enchaînements d\'accords courants dans toutes les tonalités.';
 
   @override
+  String get moduleSlashChords => 'Accords slash';
+
+  @override
+  String get moduleSlashChordsDescription =>
+      'Joue des accords sur une autre note de basse, comme G/C.';
+
+  @override
+  String get moduleScales => 'Gammes';
+
+  @override
+  String get moduleScalesDescription =>
+      'Joue les gammes majeures, mineures, pentatoniques, blues et modales, note par note.';
+
+  @override
   String get navHome => 'Accueil';
 
   @override
@@ -61,16 +75,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get navLanguage => 'Langue';
 
   @override
-  String get themeSystem => 'Système';
+  String get themeSystem => 'Thème du système';
 
   @override
-  String get themeLight => 'Clair';
+  String get themeLight => 'Thème clair';
 
   @override
-  String get themeDark => 'Sombre';
+  String get themeDark => 'Thème sombre';
 
   @override
   String get languageSystem => 'Langue du système';
+
+  @override
+  String get chooseTheme => 'Choisir le thème';
 
   @override
   String get lessonSettings => 'Réglages de la leçon';
@@ -119,6 +136,81 @@ class AppLocalizationsFr extends AppLocalizations {
   String get progressionsSection => 'Enchaînements';
 
   @override
+  String get scalesSection => 'Gammes';
+
+  @override
+  String get scaleMajor => 'Majeure';
+
+  @override
+  String get scaleNaturalMinor => 'Mineure naturelle';
+
+  @override
+  String get scaleHarmonicMinor => 'Mineure harmonique';
+
+  @override
+  String get scaleMelodicMinor => 'Mineure mélodique';
+
+  @override
+  String get scaleMajorPentatonic => 'Pentatonique majeure';
+
+  @override
+  String get scaleMinorPentatonic => 'Pentatonique mineure';
+
+  @override
+  String get scaleBlues => 'Blues';
+
+  @override
+  String get scaleChromatic => 'Chromatique';
+
+  @override
+  String get scaleDorian => 'Dorien';
+
+  @override
+  String get scalePhrygian => 'Phrygien';
+
+  @override
+  String get scaleLydian => 'Lydien';
+
+  @override
+  String get scaleMixolydian => 'Mixolydien';
+
+  @override
+  String get scaleLocrian => 'Locrien';
+
+  @override
+  String get directionSection => 'Sens';
+
+  @override
+  String get directionUp => 'Montante';
+
+  @override
+  String get directionDown => 'Descendante';
+
+  @override
+  String get directionUpDown => 'Montante et descendante';
+
+  @override
+  String get bassSection => 'Note de basse';
+
+  @override
+  String get bassThird => 'Tierce (C/E)';
+
+  @override
+  String get bassFifth => 'Quinte (C/G)';
+
+  @override
+  String get bassSecond => 'Seconde (C/D)';
+
+  @override
+  String get bassFourth => 'Quarte (C/F)';
+
+  @override
+  String get bassSixth => 'Sixte (C/A)';
+
+  @override
+  String get bassFlatSeventh => 'Septième ♭ (C/B♭)';
+
+  @override
   String get sevenths => 'Accords de septième';
 
   @override
@@ -141,6 +233,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get strictMode => 'Mode strict (renversement exact)';
+
+  @override
+  String get strictModeScales => 'Mode strict (rester dans la même octave)';
 
   @override
   String get moveOnWrong => 'Passer au suivant après une erreur';
@@ -180,6 +275,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get playTheChord => 'Joue l\'accord';
+
+  @override
+  String get playTheScale => 'Joue la gamme';
 
   @override
   String get inputListening => 'J\'écoute ton piano…';
@@ -408,6 +506,23 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get refresh => 'Actualiser';
+
+  @override
+  String get scan => 'Rechercher';
+
+  @override
+  String get bluetoothScanHelp =>
+      'Mets ton appareil MIDI en mode d\'appairage Bluetooth, puis touche Rechercher.';
+
+  @override
+  String get usbRefreshHelp =>
+      'Branche ton appareil MIDI, puis touche Actualiser.';
+
+  @override
+  String get noMidiDevicesFound => 'Aucun appareil MIDI trouvé';
+
+  @override
+  String get connectMidiDevice => 'Connecte ton appareil MIDI';
 
   @override
   String get connect => 'Connecter';

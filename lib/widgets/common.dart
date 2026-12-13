@@ -11,6 +11,7 @@ class PillChip extends StatelessWidget {
     required this.onTap,
     this.icon,
     this.width,
+    this.height = 34,
     this.dense = false,
   });
 
@@ -19,6 +20,9 @@ class PillChip extends StatelessWidget {
   final VoidCallback? onTap;
   final Widget? icon;
   final double? width;
+  final double height;
+
+  /// Kept for callers that ask for a compact chip; chips are compact already.
   final bool dense;
 
   @override
@@ -31,10 +35,9 @@ class PillChip extends StatelessWidget {
       child: Material(
         color: selected ? c.accent : c.surface,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(5),
           side: BorderSide(
-            color: selected ? const Color(0xFFE0A21C) : c.chipBorder,
-            width: 1.5,
+            color: selected ? const Color(0xFFF99607) : c.chipBorder,
           ),
         ),
         clipBehavior: Clip.antiAlias,
@@ -42,8 +45,8 @@ class PillChip extends StatelessWidget {
           onTap: onTap,
           child: Container(
             width: width,
-            height: dense ? 40 : 44,
-            padding: EdgeInsets.symmetric(horizontal: width == null ? 16 : 2),
+            height: height,
+            padding: EdgeInsets.symmetric(horizontal: width == null ? 12 : 2),
             child: Center(
               widthFactor: 1,
               child: Row(
@@ -52,8 +55,8 @@ class PillChip extends StatelessWidget {
                   if (icon != null) ...[
                     IconTheme(
                       data: IconThemeData(
-                        color: selected ? c.onAccent : c.blue,
-                        size: 22,
+                        color: selected ? c.toggleOff : c.blue,
+                        size: 18,
                       ),
                       child: icon!,
                     ),
@@ -66,9 +69,12 @@ class PillChip extends StatelessWidget {
                       overflow: TextOverflow.fade,
                       softWrap: false,
                       style: TextStyle(
-                        fontSize: dense ? 16 : 17,
+                        fontFamily: chipFontFamily,
+                        fontFamilyFallback: fontFallback,
+                        fontSize: 14,
+                        letterSpacing: 0,
                         color: fg,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w400,
                       ),
                     ),
                   ),
@@ -84,24 +90,32 @@ class PillChip extends StatelessWidget {
 
 /// Section title with an icon ("Root", "Chord Qualities"…).
 class SectionHeader extends StatelessWidget {
-  const SectionHeader({super.key, required this.icon, required this.title});
+  const SectionHeader({
+    super.key,
+    required this.icon,
+    required this.title,
+    this.top = 32,
+    this.bottom = 8,
+  });
 
   final IconData icon;
   final String title;
+  final double top;
+  final double bottom;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     return Padding(
-      padding: const EdgeInsets.only(top: 28, bottom: 12),
+      padding: EdgeInsets.only(top: top, bottom: bottom),
       child: Row(
         children: [
-          Icon(icon, color: c.muted, size: 30),
-          const SizedBox(width: 12),
+          Icon(icon, color: c.muted, size: 24),
+          const SizedBox(width: 5),
           Expanded(
             child: Text(
               title,
-              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
             ),
           ),
         ],
@@ -120,15 +134,14 @@ class OptionBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     width: double.infinity,
-    margin: const EdgeInsets.only(bottom: 6),
-    padding:
-        padding ?? const EdgeInsets.symmetric(horizontal: 22, vertical: 18),
+    margin: const EdgeInsets.only(bottom: 3.5),
+    padding: padding ?? const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
     color: context.colors.surface,
     child: child,
   );
 }
 
-/// A switch row in an [OptionBlock].
+/// A switch row in an [OptionBlock], laid out like a list tile.
 class SwitchOption extends StatelessWidget {
   const SwitchOption({
     super.key,
@@ -143,17 +156,28 @@ class SwitchOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => OptionBlock(
-    child: Row(
-      children: [
-        Expanded(
-          child: Text(
-            label,
-            style: const TextStyle(fontSize: 19, letterSpacing: 0.6),
+    padding: const EdgeInsetsDirectional.only(start: 16, end: 24),
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 56),
+      child: Row(
+        children: [
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 16,
+                  height: 1.5,
+                  letterSpacing: 0.5,
+                ),
+              ),
+            ),
           ),
-        ),
-        const SizedBox(width: 12),
-        Switch(value: value, onChanged: onChanged),
-      ],
+          const SizedBox(width: 24),
+          Switch(value: value, onChanged: onChanged),
+        ],
+      ),
     ),
   );
 }
@@ -178,26 +202,29 @@ class AccentButton extends StatelessWidget {
       color: c.accent,
       elevation: 3,
       shadowColor: Colors.black45,
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: BorderRadius.circular(16),
       child: InkWell(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(16),
         onTap: onPressed,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, color: c.onAccent, size: 26),
-              const SizedBox(width: 10),
-              Text(
-                label,
-                style: TextStyle(
-                  color: c.onAccent,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w600,
+        child: SizedBox(
+          height: 56,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.only(start: 16, end: 20),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, color: c.onAccent, size: 24),
+                const SizedBox(width: 10),
+                Text(
+                  label,
+                  style: TextStyle(
+                    color: c.onAccent,
+                    fontSize: 14,
+                    letterSpacing: 0.1,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

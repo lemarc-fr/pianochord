@@ -9,6 +9,11 @@ import 'package:pianochord/state/settings.dart';
 import '../audio/audio_fixtures.dart';
 import '../support/fakes.dart';
 
+/// The score is read out by the staff (it is not shown on screen).
+Finder stats(String text) => find.byWidgetPredicate(
+  (w) => w is Semantics && (w.properties.value ?? '').contains(text),
+);
+
 /// The whole microphone path without the platform: audio → recognition → lesson.
 void main() {
   testWidgets('a C major chord heard by the microphone counts as correct', (
@@ -25,7 +30,6 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(app.mic.status, MicStatus.listening);
-    expect(find.text('Listening to your piano…'), findsOneWidget);
 
     await tester.runAsync(() async {
       app.micSource.feed(List.filled(8192, 0.0));
@@ -35,7 +39,7 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 50));
     });
     await tester.pumpAndSettle();
-    expect(find.text('1 correct'), findsOneWidget);
+    expect(stats('1 correct'), findsOneWidget);
     expect(
       app.mic.recognized.single.chord.samePitchClasses(
         const Chord(0, ChordQuality.major),
@@ -52,7 +56,7 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 50));
     });
     await tester.pumpAndSettle();
-    expect(find.text('1 wrong'), findsOneWidget);
+    expect(stats('1 wrong'), findsOneWidget);
   });
 
   testWidgets('connecting a MIDI keyboard pauses the microphone', (
@@ -80,7 +84,6 @@ void main() {
     expect(app.midi.isConnected, isTrue);
     expect(app.micSource.running, isFalse);
     expect(app.mic.status, MicStatus.pausedForMidi);
-    expect(find.text('Playing on Keystation'), findsOneWidget);
 
     // Playing the chord on the MIDI keyboard.
     app.settings.setLesson(
@@ -92,7 +95,7 @@ void main() {
       app.midiSource.send(MidiNote(n, 90, on: true));
     }
     await tester.pumpAndSettle();
-    expect(find.text('1 correct'), findsOneWidget);
+    expect(stats('1 correct'), findsOneWidget);
   });
 
   testWidgets('a refused microphone falls back to the on-screen keyboard', (

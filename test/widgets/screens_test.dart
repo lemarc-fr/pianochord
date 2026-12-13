@@ -90,7 +90,7 @@ void main() {
             app.widget(home: LessonScreen(module: module)),
           );
           await tester.pumpAndSettle();
-          await tester.tap(find.byIcon(Icons.settings_rounded));
+          await tester.tap(find.byIcon(Icons.settings_outlined));
           await tester.pumpAndSettle();
           // Scroll to the end of the settings.
           await tester.drag(find.byType(ListView), const Offset(0, -2000));

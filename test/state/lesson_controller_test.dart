@@ -4,6 +4,8 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pianochord/audio/chord_detector.dart';
 import 'package:pianochord/music/chords.dart';
+import 'package:pianochord/music/scales.dart';
+import 'package:pianochord/music/slash_chords.dart';
 import 'package:pianochord/state/lesson_controller.dart';
 import 'package:pianochord/state/settings.dart';
 
@@ -68,9 +70,9 @@ void main() {
       expect(l.selected, isEmpty);
 
       l.tapKey(60);
-      l.tapKey(63);
-      l.tapKey(67);
+      l.tapKey(63); // Not in the chord: wrong at once, selection cleared.
       expect(l.wrong, 1);
+      expect(l.selected, isEmpty);
       expect(l.advanceCount, 1);
       expect(l.wrongOnCurrent, isTrue);
       async.elapse(const Duration(seconds: 1));
@@ -207,5 +209,86 @@ void main() {
     expect(back.qualities, {QualityGroup.suspended});
     expect(back.hints, HintMode.onWrong);
     expect(back.strict, isTrue);
+  });
+
+  group('scales', () {
+    LessonController cMajorScale({bool strict = false}) => LessonController(
+      module: LessonModule.scales,
+      settings: LessonSettings(
+        roots: {0},
+        scales: {ScaleType.major},
+        scaleDirections: {ScaleDirection.up},
+        strict: strict,
+      ),
+      random: math.Random(1),
+    );
+
+    test('played note by note; a wrong note asks the same note again', () {
+      fakeAsync((async) {
+        final l = cMajorScale();
+        expect(l.current.scale, const Scale(0, ScaleType.major));
+        l.tapKey(60);
+        l.tapKey(62);
+        expect(l.scaleStep, 2);
+        l.tapKey(63); // E♭: wrong.
+        expect(l.wrong, 1);
+        expect(l.wrongNote, 63);
+        expect(l.scaleStep, 2);
+        async.elapse(const Duration(seconds: 1));
+        expect(l.wrongNote, isNull);
+        for (final n in [64, 65, 67, 69, 71, 72]) {
+          l.tapKey(n);
+        }
+        expect(l.correct, 1);
+        expect(l.advanceCount, 1);
+        expect(l.scaleStep, 0);
+      });
+    });
+
+    test('strict mode keeps the octave the scale started in', () {
+      final l = cMajorScale(strict: true);
+      l.tapKey(60);
+      l.tapKey(74); // D, an octave too high.
+      expect(l.wrong, 1);
+      expect(l.scaleStep, 1);
+      l.tapKey(62);
+      expect(l.scaleStep, 2);
+    });
+
+    test('microphone notes: the octave is not checked', () {
+      final l = cMajorScale(strict: true);
+      l.micNote(48);
+      l.micNote(74);
+      expect(l.scaleStep, 2);
+      expect(l.wrong, 0);
+    });
+
+    test('hints: the notes still to play, the next one strong', () {
+      final l = cMajorScale();
+      l.tapKey(60);
+      final hints = l.hints(low: 48, high: 84, middleC: 60);
+      expect(hints.first.midi, 62);
+      expect(hints.first.primary, isTrue);
+      expect(hints.skip(1).every((h) => !h.primary), isTrue);
+      expect(hints.map((h) => h.midi), isNot(contains(60)));
+    });
+  });
+
+  test('slash chords: asks for the chosen basses; the bass must be lowest', () {
+    final l = LessonController(
+      module: LessonModule.slashChords,
+      settings: LessonSettings(
+        roots: {7},
+        qualities: {QualityGroup.major},
+        slashBasses: {SlashBass.fourth},
+      ),
+      random: math.Random(1),
+    );
+    expect(l.current.chord, SlashBass.fourth.chord(7, ChordQuality.major));
+    l.midiNotesChanged({55, 59, 60, 62});
+    expect(l.correct, 0);
+    l.midiNotesChanged({});
+    l.midiNotesChanged({48, 55, 59, 62});
+    expect(l.correct, 1);
   });
 }

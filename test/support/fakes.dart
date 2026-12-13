@@ -161,6 +161,16 @@ Future<void> loadFonts() async {
       ),
     );
   await symbols.load();
+  // Chips.
+  final roboto = FontLoader('Roboto')
+    ..addFont(
+      Future.value(
+        ByteData.sublistView(
+          File('assets/fonts/Roboto-Regular.ttf').readAsBytesSync(),
+        ),
+      ),
+    );
+  await roboto.load();
   final flutterRoot =
       Platform.environment['FLUTTER_ROOT'] ??
       File(Platform.resolvedExecutable)

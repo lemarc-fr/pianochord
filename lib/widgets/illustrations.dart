@@ -14,6 +14,7 @@ const _purple = Color(0xFFA855F7);
 const _red = Color(0xFFEF4444);
 const _darkBlue = Color(0xFF1565C0);
 const _green = Color(0xFF22C55E);
+const _orange = Color(0xFFF97316);
 
 void _text(
   Canvas canvas,
@@ -90,20 +91,85 @@ void _badge(
   if (label.isNotEmpty) _text(canvas, label, c, fontSize);
 }
 
-/// Home card: C, Am, G7 bubbles over a keyboard.
+/// Home cards draw in dp around the centre of a 136 dp tall box, and scale
+/// with the box height.
+void _homeCardTransform(Canvas canvas, Size size) {
+  canvas.translate(size.width / 2, size.height / 2);
+  canvas.scale(size.height / 136);
+}
+
+/// Home card: C, Am, G7 bubbles behind a keyboard.
 class ChordsIllustration extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    final s = math.min(size.width / 260, size.height / 200);
-    canvas.translate(size.width / 2 - 130 * s, size.height / 2 - 100 * s);
-    canvas.scale(s);
-    _miniPiano(canvas, const Rect.fromLTWH(48, 112, 164, 78), 5);
-    _badge(canvas, const Offset(80, 96), 38, _yellow, '', 5, 0);
-    _text(canvas, 'C', const Offset(70, 98), 38);
-    _badge(canvas, const Offset(130, 66), 44, _blue, 'Am', 5, 32);
-    _badge(canvas, const Offset(180, 96), 38, _purple, '', 5, 0);
-    _text(canvas, 'G', const Offset(186, 100), 32);
-    _text(canvas, '7', const Offset(204, 86), 20);
+    _homeCardTransform(canvas, size);
+    const stroke = 2.0;
+    _badge(canvas, const Offset(-34.6, -7), 17.3, _yellow, '', stroke, 0);
+    _text(canvas, 'C', const Offset(-36.5, -6.5), 24);
+    _badge(canvas, const Offset(34.4, -6.7), 17.3, _purple, '', stroke, 0);
+    _text(canvas, 'G', const Offset(32, -4), 19);
+    _text(canvas, '7', const Offset(42, -12.5), 12);
+    _badge(canvas, const Offset(0, -17.8), 22.2, _blue, 'Am', stroke, 21);
+    _miniPiano(canvas, const Rect.fromLTWH(-53, 4.6, 106, 35.4), stroke);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+/// Home card: a chord (G) over another bass note (C), shown on a keyboard.
+class SlashChordsIllustration extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    _homeCardTransform(canvas, size);
+    const stroke = 2.0;
+    _miniPiano(canvas, const Rect.fromLTWH(-53, 8, 106, 32), stroke);
+    // The bass key, marked like a hint.
+    _badge(canvas, const Offset(-45.4, 32), 5.5, _blue, '', stroke, 0);
+    canvas.drawLine(
+      const Offset(9, -42),
+      const Offset(-9, 0),
+      Paint()
+        ..color = _ink
+        ..strokeWidth = 6
+        ..strokeCap = StrokeCap.round,
+    );
+    _badge(canvas, const Offset(-27, -25), 17.3, _yellow, 'G', stroke, 24);
+    _badge(canvas, const Offset(27, -15), 17.3, _blue, 'C', stroke, 24);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+/// Home card: a rising staircase of coloured notes above a keyboard.
+class ScalesIllustration extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    _homeCardTransform(canvas, size);
+    const stroke = 2.0;
+    _miniPiano(canvas, const Rect.fromLTWH(-53, 12, 106, 30), stroke);
+    const colors = [
+      _red,
+      _orange,
+      _yellow,
+      _green,
+      _blue,
+      _darkBlue,
+      _purple,
+      _red,
+    ];
+    for (var i = 0; i < colors.length; i++) {
+      _badge(
+        canvas,
+        Offset(-47 + i * 13.4, 0 - i * 6.2),
+        6.6,
+        colors[i],
+        '',
+        stroke,
+        0,
+      );
+    }
   }
 
   @override
@@ -114,9 +180,9 @@ class ChordsIllustration extends CustomPainter {
 class InversionsIllustration extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    final s = math.min(size.width / 260, size.height / 200);
-    canvas.translate(size.width / 2 - 130 * s, size.height / 2 - 100 * s);
-    canvas.scale(s);
+    _homeCardTransform(canvas, size);
+    canvas.scale(0.49);
+    canvas.translate(-130, -105);
     const stacks = [
       [_red, _darkBlue, _green],
       [_darkBlue, _green, _red],
@@ -176,9 +242,9 @@ class InversionsIllustration extends CustomPainter {
 class ProgressionsIllustration extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    final s = math.min(size.width / 300, size.height / 200);
-    canvas.translate(size.width / 2 - 150 * s, size.height / 2 - 100 * s);
-    canvas.scale(s);
+    _homeCardTransform(canvas, size);
+    canvas.scale(0.5);
+    canvas.translate(-150, -128);
     const labels = ['I', 'V', 'vi', 'IV'];
     const colors = [_yellow, _blue, _purple, _green];
     final outline = Paint()

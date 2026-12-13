@@ -27,14 +27,14 @@ class _InstructionsScreenState extends State<InstructionsScreen> {
       appBar: AppBar(
         backgroundColor: c.surface,
         leading: IconButton(
-          icon: const Icon(Icons.chevron_left_rounded, size: 40),
+          icon: const Icon(Icons.arrow_back_ios),
           tooltip: MaterialLocalizations.of(context).backButtonTooltip,
           onPressed: () => Navigator.of(context).maybePop(),
         ),
         title: Text(l10n.instructions),
         actions: [
           IconButton(
-            icon: const Icon(Icons.close_rounded, size: 32),
+            icon: const Icon(Icons.close_rounded),
             tooltip: l10n.close,
             onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst),
           ),
@@ -43,22 +43,29 @@ class _InstructionsScreenState extends State<InstructionsScreen> {
       body: SafeArea(
         child: PageWidth(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
+            padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
             children: [
               Text(
                 l10n.howToPlay,
                 style: const TextStyle(
-                  fontSize: 34,
-                  fontWeight: FontWeight.w700,
-                  height: 1.15,
+                  fontSize: 28,
+                  fontWeight: FontWeight.w600,
+                  height: 1.29,
                 ),
               ),
               const SizedBox(height: 12),
-              Text(l10n.tapOption, style: const TextStyle(fontSize: 18)),
-              const SizedBox(height: 26),
+              Text(
+                l10n.tapOption,
+                style: const TextStyle(
+                  fontSize: 16,
+                  height: 1.5,
+                  letterSpacing: 0.5,
+                ),
+              ),
+              const SizedBox(height: 27),
               Wrap(
-                spacing: 14,
-                runSpacing: 14,
+                spacing: 12,
+                runSpacing: 18,
                 children: [
                   for (final (kind, icon, label) in [
                     (InputKind.usb, Icons.usb_rounded, l10n.usbMidi),
@@ -73,6 +80,7 @@ class _InstructionsScreenState extends State<InstructionsScreen> {
                     PillChip(
                       label: label,
                       icon: Icon(icon),
+                      height: 42,
                       selected: _kind == kind,
                       onTap: () => setState(() {
                         _kind = kind;
@@ -81,61 +89,61 @@ class _InstructionsScreenState extends State<InstructionsScreen> {
                     ),
                 ],
               ),
-              const SizedBox(height: 26),
+              const SizedBox(height: 27),
               Container(
                 decoration: BoxDecoration(
                   color: c.surface,
-                  borderRadius: BorderRadius.circular(36),
-                  border: Border.all(
-                    color: c.text.withValues(alpha: 0.9),
-                    width: 1.2,
-                  ),
+                  borderRadius: BorderRadius.circular(23),
+                  border: Border.all(color: c.text),
                 ),
-                padding: const EdgeInsets.fromLTRB(22, 26, 22, 26),
+                padding: const EdgeInsets.all(20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       content.title,
                       style: TextStyle(
-                        fontSize: 30,
+                        fontSize: 24,
+                        height: 1.33,
                         color: c.muted,
-                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 12),
                     Text(
                       content.body,
                       style: const TextStyle(
-                        fontSize: 17,
-                        height: 1.6,
-                        letterSpacing: 0.4,
+                        fontSize: 16,
+                        height: 1.5,
+                        letterSpacing: 0.5,
                       ),
                     ),
-                    const SizedBox(height: 22),
+                    const SizedBox(height: 24),
                     AspectRatio(
-                      aspectRatio: 1.25,
+                      aspectRatio: 1.15,
                       child: Container(
                         decoration: BoxDecoration(
                           color: Colors.white,
-                          borderRadius: BorderRadius.circular(26),
+                          borderRadius: BorderRadius.circular(20),
                         ),
                         padding: const EdgeInsets.all(8),
                         child: CustomPaint(painter: InputIllustration(_kind)),
                       ),
                     ),
-                    const SizedBox(height: 18),
-                    Divider(color: c.muted.withValues(alpha: 0.6), height: 1),
+                    const SizedBox(height: 16),
                     InkWell(
                       onTap: () => setState(() => _expanded = !_expanded),
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 22),
+                        padding: const EdgeInsets.symmetric(vertical: 16),
                         child: Row(
                           children: [
                             Expanded(
                               child: Text(
                                 l10n.more,
-                                style: const TextStyle(fontSize: 20),
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  height: 1.5,
+                                  letterSpacing: 0.5,
+                                ),
                               ),
                             ),
                             Icon(
@@ -143,7 +151,7 @@ class _InstructionsScreenState extends State<InstructionsScreen> {
                                   ? Icons.keyboard_arrow_up_rounded
                                   : Icons.keyboard_arrow_down_rounded,
                               color: _expanded ? c.blue : c.text,
-                              size: 30,
+                              size: 24,
                             ),
                           ],
                         ),
@@ -156,20 +164,11 @@ class _InstructionsScreenState extends State<InstructionsScreen> {
                           ? _details(context, content)
                           : const SizedBox(width: double.infinity),
                     ),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 21),
                     FilledButton.icon(
                       style: FilledButton.styleFrom(
                         backgroundColor: c.blue,
                         foregroundColor: c.surface,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 30,
-                          vertical: 18,
-                        ),
-                        textStyle: const TextStyle(
-                          fontFamily: 'Nunito',
-                          fontSize: 18,
-                          fontWeight: FontWeight.w600,
-                        ),
                       ),
                       icon: const Icon(Icons.arrow_forward_rounded),
                       label: Text(l10n.chooseLesson),
@@ -194,35 +193,35 @@ class _InstructionsScreenState extends State<InstructionsScreen> {
       children: [
         Text(
           l10n.setUpSteps,
-          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 16),
         for (var i = 0; i < content.steps.length; i++)
           Padding(
-            padding: const EdgeInsets.only(bottom: 18),
+            padding: const EdgeInsets.only(bottom: 14),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 CircleAvatar(
-                  radius: 18,
+                  radius: 14,
                   backgroundColor: c.blue,
                   child: Text(
                     '${i + 1}',
                     style: TextStyle(
                       color: c.surface,
-                      fontSize: 18,
+                      fontSize: 14,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
-                const SizedBox(width: 16),
+                const SizedBox(width: 14),
                 Expanded(
                   child: Text(
                     content.steps[i],
                     style: TextStyle(
-                      fontSize: 16.5,
-                      height: 1.5,
-                      letterSpacing: 0.3,
+                      fontSize: 14,
+                      height: 1.43,
+                      letterSpacing: 0.25,
                       color: c.muted,
                     ),
                   ),
@@ -232,17 +231,17 @@ class _InstructionsScreenState extends State<InstructionsScreen> {
           ),
         Container(
           width: double.infinity,
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: c.red,
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(16),
           ),
           child: Text(
             content.note,
             style: const TextStyle(
-              fontSize: 16.5,
-              height: 1.5,
-              letterSpacing: 0.3,
+              fontSize: 14,
+              height: 1.43,
+              letterSpacing: 0.25,
               color: Color(0xFFF3D2CF),
             ),
           ),

@@ -13,7 +13,8 @@ class StaffItem {
 }
 
 /// The chords to play on staff lines: the current one at the cursor, the next ones
-/// faded on its right. Slides left when the lesson moves on; shakes on a wrong attempt.
+/// faded on its right. Slides left when the lesson moves on; shakes and turns red on
+/// a wrong attempt.
 class ChordStaff extends StatefulWidget {
   const ChordStaff({
     super.key,
@@ -21,6 +22,7 @@ class ChordStaff extends StatefulWidget {
     required this.advanceCount,
     required this.feedbackSerial,
     required this.lastWasCorrect,
+    this.currentWrong = false,
     this.onTapCurrent,
   });
 
@@ -33,6 +35,9 @@ class ChordStaff extends StatefulWidget {
   /// Changes with each judged attempt.
   final int feedbackSerial;
   final bool lastWasCorrect;
+
+  /// A wrong attempt was made on the current chord: drawn in red until it moves on.
+  final bool currentWrong;
   final VoidCallback? onTapCurrent;
 
   @override
@@ -50,14 +55,8 @@ class _ChordStaffState extends State<ChordStaff> with TickerProviderStateMixin {
     duration: const Duration(milliseconds: 450),
     value: 1,
   );
-  late final AnimationController _flash = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 700),
-    value: 1,
-  );
   StaffItem? _departed;
   bool _departedCorrect = true;
-  bool _flashCorrect = true;
 
   @override
   void didUpdateWidget(ChordStaff old) {
@@ -68,8 +67,6 @@ class _ChordStaffState extends State<ChordStaff> with TickerProviderStateMixin {
       _departedCorrect = !judged || widget.lastWasCorrect;
       _slide.forward(from: 0);
     } else if (judged && !widget.lastWasCorrect) {
-      _flashCorrect = false;
-      _flash.forward(from: 0);
       _shake.forward(from: 0);
     }
   }
@@ -78,7 +75,6 @@ class _ChordStaffState extends State<ChordStaff> with TickerProviderStateMixin {
   void dispose() {
     _slide.dispose();
     _shake.dispose();
-    _flash.dispose();
     super.dispose();
   }
 
@@ -87,7 +83,7 @@ class _ChordStaffState extends State<ChordStaff> with TickerProviderStateMixin {
     final colors = context.colors;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final size = Size(constraints.maxWidth, 210);
+        final size = Size(constraints.maxWidth, 140);
         return GestureDetector(
           onTapUp: widget.onTapCurrent == null
               ? null
@@ -98,7 +94,7 @@ class _ChordStaffState extends State<ChordStaff> with TickerProviderStateMixin {
                   }
                 },
           child: AnimatedBuilder(
-            animation: Listenable.merge([_slide, _shake, _flash]),
+            animation: Listenable.merge([_slide, _shake]),
             builder: (context, _) => CustomPaint(
               size: size,
               painter: _StaffPainter(
@@ -111,13 +107,7 @@ class _ChordStaffState extends State<ChordStaff> with TickerProviderStateMixin {
                           10 *
                           (1 - _shake.value)
                     : 0,
-                flash: _flash.value < 1
-                    ? Color.lerp(
-                        _flashCorrect ? colors.green : colors.red,
-                        colors.text,
-                        Curves.easeIn.transform(_flash.value),
-                      )
-                    : null,
+                currentColor: widget.currentWrong ? colors.red : colors.text,
                 colors: colors,
               ),
             ),
@@ -135,7 +125,7 @@ class _StaffPainter extends CustomPainter {
     required this.departedColor,
     required this.slide,
     required this.shake,
-    required this.flash,
+    required this.currentColor,
     required this.colors,
   });
 
@@ -144,10 +134,13 @@ class _StaffPainter extends CustomPainter {
   final Color departedColor;
   final double slide;
   final double shake;
-  final Color? flash;
+  final Color currentColor;
   final AppColors colors;
 
-  static const _gap = 34.0;
+  /// Space between two symbols, and the distance between the centres of two
+  /// short ones (single letters sit on a regular grid).
+  static const _gap = 30.0;
+  static const _pitch = 67.0;
 
   TextPainter _symbol(String text, double fontSize, Color color) => TextPainter(
     text: TextSpan(
@@ -166,11 +159,11 @@ class _StaffPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final midY = size.height * 0.48;
-    const spacing = 19.0;
+    final midY = size.height / 2;
+    const spacing = 16.67;
     final linePaint = Paint()
       ..color = colors.staffLine
-      ..strokeWidth = 2;
+      ..strokeWidth = 1.8;
     for (var i = -2; i <= 2; i++) {
       final y = midY + i * spacing;
       canvas.drawLine(Offset(0, y), Offset(size.width, y), linePaint);
@@ -180,17 +173,17 @@ class _StaffPainter extends CustomPainter {
       RRect.fromRectAndRadius(
         Rect.fromCenter(
           center: Offset(cursorX, midY),
-          width: 6,
-          height: spacing * 4 + 50,
+          width: 5,
+          height: spacing * 4 + 16,
         ),
-        const Radius.circular(3),
+        const Radius.circular(1),
       ),
       Paint()..color = colors.staffLine,
     );
     if (items.isEmpty) return;
 
     // Font size: the current chord must fit in about 60 % of the width.
-    var fontSize = 62.0;
+    var fontSize = 42.0;
     final probe = _symbol(items.first.symbol, fontSize, colors.text);
     if (probe.width > size.width * 0.6) {
       fontSize *= size.width * 0.6 / probe.width;
@@ -207,10 +200,10 @@ class _StaffPainter extends CustomPainter {
           : isCurrent
           ? Color.lerp(
               colors.muted,
-              flash ?? colors.text,
+              currentColor,
               departed == null ? 1 : slide,
             )!
-          : colors.muted.withValues(alpha: 0.55);
+          : colors.muted.withValues(alpha: 0.5);
       painters.add(_symbol(all[i].symbol, fontSize, color));
     }
     final captions = [
@@ -223,9 +216,9 @@ class _StaffPainter extends CustomPainter {
                   style: TextStyle(
                     fontFamily: 'Nunito',
                     fontFamilyFallback: fontFallback,
-                    fontSize: 17,
+                    fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: colors.muted.withValues(alpha: 0.55),
+                    color: colors.muted.withValues(alpha: 0.5),
                   ),
                 ),
                 textDirection: TextDirection.ltr,
@@ -236,7 +229,9 @@ class _StaffPainter extends CustomPainter {
     final xs = <double>[];
     var x = 0.0;
     for (var i = 0; i < painters.length; i++) {
-      if (i > 0) x += widthOf(i - 1) / 2 + _gap + widthOf(i) / 2;
+      if (i > 0) {
+        x += math.max(_pitch, widthOf(i - 1) / 2 + _gap + widthOf(i) / 2);
+      }
       xs.add(x);
     }
     final currentIndex = departed != null ? 1 : 0;
@@ -248,7 +243,8 @@ class _StaffPainter extends CustomPainter {
       final cx = xs[i] + offset + (i == currentIndex ? shake : 0);
       if (cx - widthOf(i) / 2 > size.width) break;
       final tp = painters[i];
-      tp.paint(canvas, Offset(cx - tp.width / 2, midY - tp.height / 2));
+      // Nunito's line box sits low: nudge so capitals centre on the middle line.
+      tp.paint(canvas, Offset(cx - tp.width / 2, midY - tp.height / 2 + 6.5));
       final caption = all[i].caption;
       if (caption != null) {
         final cp = TextPainter(
@@ -257,16 +253,16 @@ class _StaffPainter extends CustomPainter {
             style: TextStyle(
               fontFamily: 'Nunito',
               fontFamilyFallback: fontFallback,
-              fontSize: 17,
+              fontSize: 13,
               fontWeight: FontWeight.w700,
               color: i == currentIndex
                   ? colors.accent
-                  : colors.muted.withValues(alpha: 0.55),
+                  : colors.muted.withValues(alpha: 0.5),
             ),
           ),
           textDirection: TextDirection.ltr,
         )..layout();
-        cp.paint(canvas, Offset(cx - cp.width / 2, midY + spacing * 2 + 14));
+        cp.paint(canvas, Offset(cx - cp.width / 2, midY + spacing * 2 + 10));
       }
     }
   }

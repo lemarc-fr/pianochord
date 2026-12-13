@@ -4,12 +4,9 @@ import 'package:provider/provider.dart';
 
 import '../l10n/l10n.dart';
 import '../platform/midi_source.dart';
-import '../services/mic_service.dart';
 import '../services/midi_service.dart';
-import '../state/settings.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
-import 'mic_settings_screen.dart';
 
 class DevicesScreen extends StatefulWidget {
   const DevicesScreen({super.key});
@@ -38,176 +35,92 @@ class _DevicesScreenState extends State<DevicesScreen> {
     final l10n = context.l10n;
     final c = context.colors;
     final midi = context.watch<MidiService>();
-    final mic = context.watch<MicService>();
-    final settings = context.watch<AppSettings>();
     final error = _error(l10n, midi.lastError);
 
     return Scaffold(
-      appBar: AppBar(leading: const BackButton(), title: Text(l10n.devices)),
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.close),
+          tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+          onPressed: () => Navigator.of(context).maybePop(),
+        ),
+        title: Text(l10n.devices),
+      ),
       body: SafeArea(
         child: PageWidth(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SectionHeader(icon: Icons.piano, title: l10n.midiDevices),
-              if (!midi.available)
-                _Info(
-                  icon: Icons.warning_rounded,
-                  color: c.red,
-                  text: l10n.midiUnavailable,
-                )
-              else ...[
-                if (midi.devices.isEmpty)
-                  _Info(
-                    icon: Icons.warning_rounded,
-                    color: c.red,
-                    title: l10n.noMidiDevice,
-                    text: kIsWeb
-                        ? l10n.noMidiDeviceHelpWeb
-                        : l10n.noMidiDeviceHelp,
+              if (midi.available)
+                midi.supportsBluetoothScan
+                    ? _SearchTile(
+                        icon: Icons.bluetooth,
+                        title: l10n.bluetoothMidi,
+                        help: l10n.bluetoothScanHelp,
+                        action: midi.scanning ? l10n.scanning : l10n.scan,
+                        onAction: midi.scanning ? null : midi.scanBluetooth,
+                      )
+                    : _SearchTile(
+                        icon: Icons.usb,
+                        title: l10n.usbMidi,
+                        help: kIsWeb
+                            ? l10n.noMidiDeviceHelpWeb
+                            : l10n.usbRefreshHelp,
+                        action: l10n.refresh,
+                        onAction: () => midi.refresh(autoConnect: true),
+                      ),
+              if (error != null)
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
                   ),
-                for (final d in midi.devices)
-                  OptionBlock(
-                    padding: const EdgeInsets.fromLTRB(18, 10, 10, 10),
-                    child: Row(
-                      children: [
-                        Icon(
-                          d.transport == MidiTransport.bluetooth
-                              ? Icons.bluetooth_rounded
-                              : Icons.usb_rounded,
-                          color: d.connected ? c.accent : c.muted,
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                d.name,
-                                style: const TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                  child: Text(
+                    error,
+                    style: TextStyle(color: c.red, fontSize: 14),
+                  ),
+                ),
+              Expanded(
+                child: !midi.available || midi.devices.isEmpty
+                    ? _EmptyState(
+                        title: midi.available
+                            ? l10n.noMidiDevicesFound
+                            : l10n.midiUnavailable,
+                        text: midi.available ? l10n.connectMidiDevice : null,
+                      )
+                    : ListView(
+                        padding: const EdgeInsets.only(bottom: 24),
+                        children: [
+                          for (final d in midi.devices)
+                            ListTile(
+                              leading: Icon(
+                                d.transport == MidiTransport.bluetooth
+                                    ? Icons.bluetooth
+                                    : Icons.usb,
+                                color: d.connected ? c.accent : c.muted,
                               ),
-                              Text(
+                              title: Text(d.name),
+                              subtitle: Text(
                                 d.connected
-                                    ? '${l10n.transport(d.transport)} · ${l10n.connected}'
+                                    ? '${l10n.transport(d.transport)} · '
+                                          '${l10n.connected}'
                                     : l10n.transport(d.transport),
                                 style: TextStyle(
                                   color: d.connected ? c.green : c.muted,
-                                  fontSize: 14,
                                 ),
                               ),
-                            ],
-                          ),
-                        ),
-                        d.connected
-                            ? TextButton(
-                                onPressed: midi.disconnect,
-                                child: Text(l10n.disconnect),
-                              )
-                            : FilledButton(
-                                style: FilledButton.styleFrom(
-                                  backgroundColor: c.blue,
-                                  foregroundColor: c.surface,
-                                ),
-                                onPressed: () => midi.connect(d.id),
-                                child: Text(l10n.connect),
-                              ),
-                      ],
-                    ),
-                  ),
-                if (error != null)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Text(
-                      error,
-                      style: TextStyle(color: c.red, fontSize: 15),
-                    ),
-                  ),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 10,
-                  runSpacing: 10,
-                  children: [
-                    if (midi.supportsBluetoothScan)
-                      PillChip(
-                        label: midi.scanning
-                            ? l10n.scanning
-                            : l10n.scanBluetooth,
-                        icon: midi.scanning
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : const Icon(Icons.bluetooth_searching_rounded),
-                        selected: false,
-                        onTap: midi.scanning ? null : midi.scanBluetooth,
+                              trailing: d.connected
+                                  ? TextButton(
+                                      onPressed: midi.disconnect,
+                                      child: Text(l10n.disconnect),
+                                    )
+                                  : TextButton(
+                                      onPressed: () => midi.connect(d.id),
+                                      child: Text(l10n.connect),
+                                    ),
+                            ),
+                        ],
                       ),
-                    PillChip(
-                      label: l10n.refresh,
-                      icon: const Icon(Icons.refresh_rounded),
-                      selected: false,
-                      onTap: () => midi.refresh(autoConnect: true),
-                    ),
-                  ],
-                ),
-              ],
-              SectionHeader(
-                icon: Icons.devices_other_rounded,
-                title: l10n.otherInputs,
-              ),
-              OptionBlock(
-                padding: const EdgeInsets.fromLTRB(18, 6, 6, 6),
-                child: Material(
-                  type: MaterialType.transparency,
-                  child: ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(
-                      settings.micEnabled
-                          ? Icons.mic_rounded
-                          : Icons.mic_off_rounded,
-                      color: mic.isListening
-                          ? const Color(0xFFF44236)
-                          : c.muted,
-                    ),
-                    title: Text(
-                      settings.micEnabled
-                          ? l10n.micStatusOn
-                          : l10n.micStatusOff,
-                      style: const TextStyle(fontSize: 17),
-                    ),
-                    subtitle: midi.isConnected
-                        ? Text(
-                            l10n.micPausedMidi,
-                            style: TextStyle(color: c.muted),
-                          )
-                        : null,
-                    trailing: Icon(Icons.chevron_right_rounded, color: c.muted),
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const MicSettingsScreen(),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              OptionBlock(
-                child: Row(
-                  children: [
-                    Icon(Icons.touch_app_rounded, color: c.muted),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Text(
-                        l10n.onScreenAlways,
-                        style: const TextStyle(fontSize: 17),
-                      ),
-                    ),
-                  ],
-                ),
               ),
             ],
           ),
@@ -217,46 +130,96 @@ class _DevicesScreenState extends State<DevicesScreen> {
   }
 }
 
-class _Info extends StatelessWidget {
-  const _Info({
+/// "Bluetooth MIDI — put your device in pairing mode… — Scan".
+class _SearchTile extends StatelessWidget {
+  const _SearchTile({
     required this.icon,
-    required this.color,
-    required this.text,
-    this.title,
+    required this.title,
+    required this.help,
+    required this.action,
+    required this.onAction,
   });
 
   final IconData icon;
-  final Color color;
-  final String text;
-  final String? title;
+  final String title;
+  final String help;
+  final String action;
+  final VoidCallback? onAction;
 
   @override
-  Widget build(BuildContext context) => OptionBlock(
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(icon, color: color),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (title != null)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
-                  child: Text(
-                    title!,
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                    ),
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 9, 24, 8),
+      child: Row(
+        children: [
+          Icon(icon, color: c.text),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    height: 1.5,
+                    letterSpacing: 0.15,
                   ),
                 ),
-              Text(text, style: const TextStyle(fontSize: 15, height: 1.4)),
-            ],
+                Text(
+                  help,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    height: 1.43,
+                    letterSpacing: 0.25,
+                  ),
+                ),
+              ],
+            ),
           ),
+          const SizedBox(width: 8),
+          TextButton(onPressed: onAction, child: Text(action)),
+        ],
+      ),
+    );
+  }
+}
+
+/// Large faded message in the middle of the page.
+class _EmptyState extends StatelessWidget {
+  const _EmptyState({required this.title, this.text});
+
+  final String title;
+  final String? text;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.piano, size: 64, color: c.muted),
+            const SizedBox(height: 16),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 32, height: 1.25, color: c.muted),
+            ),
+            if (text != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                text!,
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 24, height: 1.33, color: c.muted),
+              ),
+            ],
+          ],
         ),
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }

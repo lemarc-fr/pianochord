@@ -53,19 +53,24 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 44),
               Text(
                 l10n.homeTitle,
                 style: const TextStyle(
-                  fontSize: 40,
-                  fontWeight: FontWeight.w700,
-                  height: 1.1,
+                  fontSize: 32,
+                  fontWeight: FontWeight.w600,
+                  height: 1.25,
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 8),
               Text(
                 l10n.homeSubtitle,
-                style: TextStyle(fontSize: 18, color: c.text),
+                style: TextStyle(
+                  fontSize: 16,
+                  height: 1.5,
+                  letterSpacing: 0.5,
+                  color: c.text,
+                ),
               ),
               const SizedBox(height: 28),
               _ModuleCard(
@@ -81,10 +86,22 @@ class HomeScreen extends StatelessWidget {
                 painter: InversionsIllustration(),
               ),
               _ModuleCard(
+                module: LessonModule.slashChords,
+                title: l10n.moduleSlashChords,
+                description: l10n.moduleSlashChordsDescription,
+                painter: SlashChordsIllustration(),
+              ),
+              _ModuleCard(
                 module: LessonModule.progressions,
                 title: l10n.moduleProgressions,
                 description: l10n.moduleProgressionsDescription,
                 painter: ProgressionsIllustration(),
+              ),
+              _ModuleCard(
+                module: LessonModule.scales,
+                title: l10n.moduleScales,
+                description: l10n.moduleScalesDescription,
+                painter: ScalesIllustration(),
               ),
             ],
           ),
@@ -112,12 +129,12 @@ class _ModuleCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 18),
+      padding: const EdgeInsets.only(bottom: 15),
       child: Material(
         color: c.card,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(34),
-          side: BorderSide(color: c.chipBorder.withValues(alpha: 0.6)),
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: c.cardBorder),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -125,30 +142,31 @@ class _ModuleCard extends StatelessWidget {
             MaterialPageRoute(builder: (_) => LessonScreen(module: module)),
           ),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(26, 26, 26, 28),
+            padding: const EdgeInsets.all(20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SizedBox(
-                  height: 170,
+                  height: 136,
                   width: double.infinity,
                   child: CustomPaint(painter: painter),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 30),
                 Text(
                   title,
                   style: const TextStyle(
-                    fontSize: 30,
+                    fontSize: 22,
                     fontWeight: FontWeight.w600,
+                    height: 1.27,
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 7),
                 Text(
                   description,
                   style: const TextStyle(
-                    fontSize: 17,
-                    height: 1.45,
-                    letterSpacing: 0.3,
+                    fontSize: 14,
+                    height: 1.43,
+                    letterSpacing: 0.25,
                   ),
                 ),
               ],
@@ -225,72 +243,112 @@ class _BottomBar extends StatelessWidget {
 Future<void> showThemeSheet(BuildContext context) {
   final l10n = context.l10n;
   final settings = context.read<AppSettings>();
-  return showModalBottomSheet<void>(
-    context: context,
-    builder: (context) => SafeArea(
-      child: RadioGroup<ThemeMode>(
-        groupValue: settings.themeMode,
-        onChanged: (m) {
-          if (m != null) settings.themeMode = m;
-          Navigator.pop(context);
-        },
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              title: Text(
-                l10n.navTheme,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-            for (final (mode, label) in [
-              (ThemeMode.system, l10n.themeSystem),
-              (ThemeMode.light, l10n.themeLight),
-              (ThemeMode.dark, l10n.themeDark),
-            ])
-              RadioListTile<ThemeMode>(value: mode, title: Text(label)),
-          ],
-        ),
-      ),
-    ),
+  return _showChoiceSheet<ThemeMode>(
+    context,
+    title: l10n.chooseTheme,
+    selected: settings.themeMode,
+    onSelected: (m) => settings.themeMode = m,
+    choices: [
+      (ThemeMode.light, Icons.brightness_5, l10n.themeLight),
+      (ThemeMode.dark, Icons.brightness_3, l10n.themeDark),
+      (ThemeMode.system, Icons.brightness_auto, l10n.themeSystem),
+    ],
   );
 }
 
 Future<void> showLanguageSheet(BuildContext context) {
   final l10n = context.l10n;
   final settings = context.read<AppSettings>();
+  return _showChoiceSheet<String>(
+    context,
+    title: l10n.navLanguage,
+    selected: settings.locale?.languageCode ?? '',
+    onSelected: (code) => settings.locale = code.isEmpty ? null : Locale(code),
+    choices: [
+      ('', Icons.language, l10n.languageSystem),
+      ('en', Icons.language, 'English'),
+      ('fr', Icons.language, 'Français'),
+    ],
+  );
+}
+
+/// Half-height sheet with a back arrow, a title and a list of choices; the
+/// selected one is blue with a red check.
+Future<void> _showChoiceSheet<T>(
+  BuildContext context, {
+  required String title,
+  required T selected,
+  required ValueChanged<T> onSelected,
+  required List<(T, IconData, String)> choices,
+}) {
   return showModalBottomSheet<void>(
     context: context,
-    builder: (context) => SafeArea(
-      child: RadioGroup<String>(
-        groupValue: settings.locale?.languageCode ?? '',
-        onChanged: (code) {
-          settings.locale = (code == null || code.isEmpty)
-              ? null
-              : Locale(code);
-          Navigator.pop(context);
-        },
+    builder: (context) {
+      final c = context.colors;
+      return SafeArea(
         child: Column(
-          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ListTile(
-              title: Text(
-                l10n.navLanguage,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                ),
+            SizedBox(
+              height: 56,
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 56,
+                    child: IconButton(
+                      icon: const Icon(Icons.arrow_back),
+                      tooltip: MaterialLocalizations.of(context)
+                          .backButtonTooltip,
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Text(
+                      title,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 22, color: c.text),
+                    ),
+                  ),
+                ],
               ),
             ),
-            RadioListTile<String>(value: '', title: Text(l10n.languageSystem)),
-            const RadioListTile<String>(value: 'en', title: Text('English')),
-            const RadioListTile<String>(value: 'fr', title: Text('Français')),
+            Expanded(
+              child: ListView(
+                padding: EdgeInsets.zero,
+                children: [
+                  for (final (value, icon, label) in choices)
+                    Builder(
+                      builder: (context) {
+                        final isSelected = value == selected;
+                        final color = isSelected ? c.blue : c.text;
+                        return ListTile(
+                          selected: isSelected,
+                          leading: Icon(icon, color: color),
+                          title: Text(
+                            label,
+                            style: TextStyle(
+                              fontSize: 16,
+                              letterSpacing: 0.5,
+                              color: color,
+                            ),
+                          ),
+                          trailing: isSelected
+                              ? Icon(Icons.check, color: c.red)
+                              : null,
+                          onTap: () {
+                            onSelected(value);
+                            Navigator.pop(context);
+                          },
+                        );
+                      },
+                    ),
+                ],
+              ),
+            ),
           ],
         ),
-      ),
-    ),
+      );
+    },
   );
 }
