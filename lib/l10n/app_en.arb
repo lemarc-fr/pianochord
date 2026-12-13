@@ -1,0 +1,252 @@
+{
+  "@@locale": "en",
+  "appTitle": "Piano Chords",
+  "homeTitle": "Roll over, Beethoven!",
+  "homeSubtitle": "Choose a module to start practicing.",
+  "instructions": "Instructions",
+  "microphone": "Microphone",
+  "moduleChords": "Chords",
+  "moduleChordsDescription": "Build fluency with chords across all roots and qualities.",
+  "moduleInversions": "Inversions",
+  "moduleInversionsDescription": "Practice chords in different positions across the keyboard.",
+  "moduleProgressions": "Progressions",
+  "moduleProgressionsDescription": "Play common chord progressions in every key.",
+  "navHome": "Home",
+  "navDevices": "Devices",
+  "navKeyboard": "Keyboard",
+  "navTheme": "Theme",
+  "navLanguage": "Language",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "languageSystem": "System language",
+  "lessonSettings": "Lesson Settings",
+  "root": "Root",
+  "keys": "Keys",
+  "all": "All",
+  "accidentalNotation": "Accidental notation",
+  "sharps": "# Sharps",
+  "flats": "♭ Flats",
+  "chordQualities": "Chord Qualities",
+  "inversionsSection": "Inversions",
+  "inversionRoot": "Root position",
+  "inversionFirst": "1st inversion",
+  "inversionSecond": "2nd inversion",
+  "inversionThird": "3rd inversion",
+  "inversionThirdNote": "The 3rd inversion only exists for seventh chords.",
+  "progressionsSection": "Progressions",
+  "sevenths": "Seventh chords",
+  "lessonOptions": "Lesson Options",
+  "showHints": "Show Hints",
+  "hintsNone": "No Hints",
+  "hintsAll": "Show All Hints",
+  "hintsRoot": "Show Chord Root Hint Only",
+  "hintsOnWrong": "Only on wrong",
+  "strictMode": "Strict Mode (Match inversion exactly)",
+  "moveOnWrong": "Move On Wrong",
+  "hintsBaseOctave": "Show Hints Only on Base Octave",
+  "qualityMajor": "Major",
+  "qualityMajor7": "Major Seventh",
+  "qualityMinor": "Minor",
+  "qualityDiminished": "Diminished",
+  "qualityAugmented": "Augmented",
+  "qualitySuspended": "Suspended",
+  "qualitySeventh": "Seventh",
+  "qualityMinor7": "Minor Seventh",
+  "qualityHalfDiminished": "Half-diminished",
+  "qualityDiminished7": "Diminished Seventh",
+  "playTheChord": "Play the chord",
+  "inputListening": "Listening to your piano…",
+  "inputMicStarting": "Starting the microphone…",
+  "inputTapKeys": "Tap the notes of the chord",
+  "inputMidi": "Playing on {device}",
+  "@inputMidi": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "inputMicOff": "Microphone off: tap the notes of the chord",
+  "inputMicDenied": "Microphone access refused: tap the notes of the chord",
+  "inputMicNotHere": "The microphone cannot check inversions: tap the notes or use MIDI",
+  "inversionLabelRoot": "root position",
+  "inversionLabel1": "1st inversion",
+  "inversionLabel2": "2nd inversion",
+  "inversionLabel3": "3rd inversion",
+  "inKey": "in {key}",
+  "@inKey": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "statsCorrect": "{count} correct",
+  "@statsCorrect": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsWrong": "{count} wrong",
+  "@statsWrong": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsStreak": "streak {count}",
+  "@statsStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "skip": "Skip",
+  "playChordTooltip": "Hear the chord",
+  "soundOn": "Sound on",
+  "soundOff": "Sound off",
+  "pianoConfiguration": "Piano Configuration",
+  "autoSetup": "Auto Setup",
+  "selectRange": "Select Piano Key Range:",
+  "selectMiddleC": "Select middle C:",
+  "middleCValue": "{note} - MIDI Number: {number}",
+  "@middleCValue": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "autoSetupLowest": "Press the lowest key of your keyboard",
+  "autoSetupHighest": "Now press the highest key",
+  "autoSetupNeedsMidi": "Connect a MIDI keyboard to use Auto Setup.",
+  "autoSetupDone": "Key range set to {range}.",
+  "@autoSetupDone": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "cancel": "Cancel",
+  "close": "Close",
+  "micRecognition": "Microphone recognition",
+  "enableMic": "Enable microphone recognition",
+  "autoCalibrate": "Auto-calibrate",
+  "inputLevel": "Input level",
+  "advanced": "Advanced",
+  "listening": "Listening",
+  "sensitivity": "Sensitivity: {value}%",
+  "@sensitivity": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "minChordScore": "Minimum chord score: {value} / 100",
+  "@minChordScore": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "candidateChords": "Candidate chords",
+  "uncertain": "Uncertain — no clear chord match",
+  "waitingForSound": "Waiting for sound…",
+  "recognizedChords": "Recognized chords",
+  "clear": "Clear",
+  "noRecognized": "No chords have passed the minimum score yet.",
+  "micFooter": "Place your device near your piano, start listening, and play a note or chord. Audio is analyzed on this device and never recorded or sent anywhere.",
+  "micPausedMidi": "A MIDI device is connected: microphone recognition is paused.",
+  "micDenied": "Microphone access was refused. Allow it in the system settings, then try again.",
+  "micUnavailable": "No microphone is available.",
+  "micOff": "Microphone recognition is off.",
+  "retry": "Try again",
+  "calibrating": "Auto-calibrate",
+  "calibrateQuiet": "Stay quiet for 2 seconds…",
+  "calibratePlay": "Now play and hold a chord…",
+  "calibrateDone": "Done: room noise {noise} dBFS, sounds below {gate} dBFS are ignored.",
+  "@calibrateDone": {
+    "placeholders": {
+      "noise": {
+        "type": "String"
+      },
+      "gate": {
+        "type": "String"
+      }
+    }
+  },
+  "calibrateNoChord": "Room noise measured ({noise} dBFS). No chord was heard, so the sensitivity was not changed.",
+  "@calibrateNoChord": {
+    "placeholders": {
+      "noise": {
+        "type": "String"
+      }
+    }
+  },
+  "calibrateFailed": "The microphone could not be started.",
+  "devices": "Devices",
+  "midiDevices": "MIDI keyboards",
+  "noMidiDevice": "No MIDI keyboard connected",
+  "noMidiDeviceHelp": "Plug in a USB MIDI keyboard or search for a Bluetooth one.",
+  "noMidiDeviceHelpWeb": "Plug in a USB MIDI keyboard, then tap Refresh. Bluetooth keyboards must first be paired with your device.",
+  "midiUnavailable": "This device or browser does not support MIDI.",
+  "scanBluetooth": "Search Bluetooth MIDI",
+  "scanning": "Searching…",
+  "refresh": "Refresh",
+  "connect": "Connect",
+  "disconnect": "Disconnect",
+  "connected": "Connected",
+  "transportUsb": "USB",
+  "transportBluetooth": "Bluetooth",
+  "transportOther": "MIDI",
+  "errorBluetoothOff": "Turn on Bluetooth first.",
+  "errorPermission": "Permission refused.",
+  "errorConnect": "Could not connect to this keyboard.",
+  "otherInputs": "Other ways to play",
+  "onScreenAlways": "The on-screen keyboard is always available.",
+  "micStatusOn": "Microphone recognition on",
+  "micStatusOff": "Microphone recognition off",
+  "howToPlay": "How would you like to play?",
+  "tapOption": "Tap an option to learn how to play.",
+  "usbMidi": "USB MIDI",
+  "bluetoothMidi": "Bluetooth MIDI",
+  "onScreenKeyboard": "On-screen keyboard",
+  "more": "More",
+  "setUpSteps": "Set up in three steps",
+  "chooseLesson": "Choose a lesson",
+  "usbTitle": "Connect with a cable",
+  "usbBody": "Plug your MIDI keyboard into your phone or tablet with a USB cable: every key you play is read exactly, inversions included.",
+  "usbStep1": "Connect the keyboard with a USB cable (use a USB-C or OTG adapter if needed).",
+  "usbStep2": "The keyboard connects by itself: check it in the Devices tab.",
+  "usbStep3": "In the Keyboard tab, use Auto Setup to match your key range.",
+  "usbNote": "Some keyboards need their own power supply when connected to a phone. On the web, USB MIDI works in Chrome and Edge.",
+  "btTitle": "Connect wirelessly",
+  "btBody": "Use a keyboard with Bluetooth MIDI: every key you play is read exactly, inversions included.",
+  "btStep1": "Turn on Bluetooth MIDI on your keyboard and Bluetooth on your phone.",
+  "btStep2": "In the Devices tab, tap Search Bluetooth MIDI and allow nearby devices.",
+  "btStep3": "Tap your keyboard in the list to connect it.",
+  "btNote": "Do not pair the keyboard in the phone's Bluetooth settings: connect it from the Devices tab. On the web, pair it with the system first.",
+  "micTitle": "Play your real piano",
+  "micBody": "Use your phone or tablet microphone to recognize chords played on your piano in the Chords module.",
+  "micStep1": "Open a Chords lesson without a MIDI device connected to start microphone recognition automatically. Tap the microphone icon to turn it off or adjust sensitivity and the minimum chord score.",
+  "micStep2": "Place your device near your piano, return to the lesson, and allow microphone access.",
+  "micStep3": "Hold each chord briefly. Release it before repeating the same chord so it counts as a new attempt.",
+  "micNote": "Microphone recognition is available in Chords and Progressions and matches tones across octaves. It does not check inversions. Connecting a MIDI device pauses recognition and disables its settings.",
+  "screenTitle": "Play on the screen",
+  "screenBody": "No piano nearby? Tap the keys of the on-screen keyboard to build each chord.",
+  "screenStep1": "Open a lesson from the home screen.",
+  "screenStep2": "Tap each note of the chord: notes stay selected. Tap a note again to unselect it.",
+  "screenStep3": "The chord is checked as soon as it has enough notes.",
+  "screenNote": "Tip: narrow the key range in the Keyboard tab to get bigger keys."
+}

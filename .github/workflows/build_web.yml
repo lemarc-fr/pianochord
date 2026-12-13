@@ -1,0 +1,41 @@
+name: Build Web
+
+on:
+  workflow_dispatch:
+  push:
+
+env:
+  FLUTTER_VERSION: 3.47.7
+
+jobs:
+  build-web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Flutter
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - run: flutter pub get
+      - run: flutter build web --release --wasm
+
+      # SSH + send the artifacts
+      - name: Setup SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.PRIVATE_SSH_KEY }}" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan -p 18005 lemarc.fr >> ~/.ssh/known_hosts
+
+      - name: Send artifacts to server
+        run: |
+          ssh -p 18005 web@lemarc.fr "mkdir -p /srv/web/pianochord && rm -rf /srv/web/pianochord/*"
+
+          scp -r -P 18005 build/web/. \
+            web@lemarc.fr:/srv/web/pianochord/
