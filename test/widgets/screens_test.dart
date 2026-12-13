@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pianochord/platform/midi_source.dart';
 import 'package:pianochord/screens/lesson_screen.dart';

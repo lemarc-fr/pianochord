@@ -95,7 +95,7 @@ plugins, so no package can break the Android build (see below).
 
 | Package | Why it is needed | Used in |
 |---|---|---|
-| `flutter_localizations` (SDK) | French / English texts of Flutter's own widgets. Our texts are in `lib/l10n/*.arb`. | `lib/app.dart` |
+| `material_ui` | Material widgets and the French / English texts of Flutter's own widgets (moved out of the Flutter SDK in 3.47; brings `cupertino_ui` and `flutter_localizations`). Our texts are in `lib/l10n/*.arb`. | every screen, `lib/app.dart` |
 | `intl` | Required by the generated translation code. | `lib/l10n/app_localizations*.dart` (generated) |
 | `provider` | Shares the settings, microphone, MIDI and sound services with every screen. | almost everywhere |
 | `shared_preferences` | Saves the settings and lesson choices on the device. | `lib/state/settings.dart` |
@@ -114,7 +114,7 @@ CI on the same Flutter version as your machine (`flutter --version`).
 
 | What | File | Current |
 |---|---|---|
-| Flutter version (CI) | `.github/workflows/build_mobile.yml` and `build_web.yml` → `FLUTTER_VERSION` | 3.47.7 |
+| Flutter version (CI) | `.github/workflows/build_mobile.yml` and `build_web.yml` → `FLUTTER_VERSION` | 3.50.3 |
 | Gradle | `android/gradle/wrapper/gradle-wrapper.properties` | 9.8.1 |
 | Android Gradle Plugin | `android/settings.gradle.kts` → `com.android.application` | 9.4.1 |
 | Kotlin | `android/settings.gradle.kts` → `org.jetbrains.kotlin.android` | 2.4.21 |

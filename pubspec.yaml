@@ -10,8 +10,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  flutter_localizations:
-    sdk: flutter
+  # Material widgets and their translations (moved out of the Flutter SDK; brings
+  # cupertino_ui and flutter_localizations).
+  material_ui: ^1.13.0
   # Required by the generated translation code (lib/l10n).
   intl: ^0.20.3
   # Shares settings, microphone, MIDI and sound services with every screen.
