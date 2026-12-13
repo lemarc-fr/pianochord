@@ -1,0 +1,12 @@
+{
+  "name": "pianochord-mic-inject",
+  "private": true,
+  "description": "Injects WAV audio into the Android emulator's microphone (gRPC injectAudio) to test chord recognition.",
+  "scripts": {
+    "inject": "node inject.js"
+  },
+  "dependencies": {
+    "@grpc/grpc-js": "^1.14.7",
+    "@grpc/proto-loader": "^0.8.1"
+  }
+}

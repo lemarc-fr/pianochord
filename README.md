@@ -157,3 +157,27 @@ SCREENSHOT_DIR=build/screenshots flutter test test/screenshots   # PNGs of the m
 | `test/state/lesson_controller_test.dart` | Chord generation, on-screen and MIDI attempts, move on wrong, hints (as in the original screenshots: G4 B4 D5 strong, G3 B3 D4 faded), settings saved and reloaded. |
 | `test/widgets/mic_lesson_test.dart` | Synthesized piano audio through a fake microphone into a real lesson screen: right and wrong chords counted; MIDI pauses the microphone; refused microphone. |
 | `test/widgets/screens_test.dart` | Every screen opens without error or overflow, in English and French, on 360 and 411 dp wide phones. |
+| `test/platform/mic_source_native_test.dart` | Android microphone bytes converted to samples, including when the platform channel hands them over at an odd offset. |
+
+### Testing the microphone on an emulator
+
+`tool/mic_inject/` feeds audio straight into an Android emulator's virtual microphone
+(gRPC `injectAudio`), so the whole path — `AudioRecord`, the platform channel and the
+recognizer — runs without a piano or a real microphone.
+
+```sh
+# Emulator with its gRPC API (token auth; the host microphone is not needed)
+emulator -avd <avd> -grpc 8554 -grpc-use-token
+# Once: the Node gRPC client
+(cd tool/mic_inject && npm install)
+# A chord as a WAV (MIDI notes, default C major 48,52,55,60 at 48 kHz)
+dart run tool/mic_inject/chord_wav.dart tool/mic_inject/am.wav 45,57,60,64
+# Open the Microphone screen (or a lesson) in the app, then:
+node tool/mic_inject/inject.js tool/mic_inject/am.wav
+```
+
+The injector reads the emulator's port and token from its discovery file
+(`%TEMP%/avd/running/pid_*.ini`), finds the protos in `$ANDROID_SDK_ROOT/emulator/lib`,
+and turns the host microphone off while injecting (only one microphone can be active).
+The app must be recording: the emulator only takes audio while the guest reads the
+microphone, so the injector waits otherwise. Only one injector can run at a time.
